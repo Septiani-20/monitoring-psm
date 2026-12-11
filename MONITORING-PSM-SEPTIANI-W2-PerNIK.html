@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MONITORING PSM SEPTIANI W2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f7f5f0; --surface:#ffffff; --surface-alt:#efe9dd; --text:#1a1d21; --dim:#5f665f;
+  --border:#ddd5c4; --accent:#c8102e; --on-accent:#ffffff;
+  --good:#1e8e5a; --warn:#b97a0a; --bad:#c8102e; --blue:#1d6fb8; --grey:#8a94a6;
+  --shadow:0 4px 14px rgba(26,29,33,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141518;--surface:#1e2024;--surface-alt:#26282e;--text:#f2efe8;--dim:#a8adb3;
+  --border:#34373e;--accent:#e63a52;--on-accent:#1c0509;--good:#3cb97e;--warn:#e8a020;--bad:#e63a52;
+  --blue:#5aa7dd;--shadow:0 4px 14px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Barlow",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{min-height:40px;font:inherit}
+.cond{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 16px 44px}
+
+/* Filter sticky paling atas, seperti MONITORING SAPA */
+.filters{position:sticky;top:8px;z-index:40;margin-top:4px;display:grid;gap:8px 6px;align-items:end;
+  grid-template-columns:repeat(5,1fr);
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 10px 10px;box-shadow:var(--shadow)}
+.filters .f{display:grid;gap:3px;min-width:0}
+.filters .f>span{font-size:11.5px;font-weight:700;color:var(--dim);padding-left:12px;line-height:1.2}
+.filters select{border:0;border-radius:999px;background:var(--surface-alt);color:var(--text);width:100%;min-width:0;
+  padding:8px 28px 8px 12px;font-size:13.5px;font-weight:700;cursor:pointer;text-overflow:ellipsis}
+.filters select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.target-note{margin:10px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.55}
+.filter-note{margin:8px 6px 0;font-size:12.5px;color:var(--dim)}
+
+header.top{padding:18px 2px 4px}
+header.top h1{margin:0;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:clamp(34px,6vw,46px);
+  font-weight:700;line-height:1;letter-spacing:.02em}
+header.top h1 .red{color:var(--accent)}
+header.top p{margin:7px 0 0;font-size:14px;color:var(--dim);line-height:1.5}
+header.top p.small{font-size:12.5px;margin-top:2px}
+
+.total-line{margin:16px 2px 0;font-size:14px;color:var(--dim)}
+.total-line strong{color:var(--text)}
+.warn{margin-top:12px;display:flex;gap:10px;align-items:flex-start;background:var(--surface);
+  border:1.5px solid var(--bad);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.55}
+.warn svg{flex-shrink:0;margin-top:1px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:16px}
+.card h2{margin:0;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:26px;font-weight:700;letter-spacing:.01em;
+  display:flex;align-items:center;gap:8px}
+.card h2 svg{color:var(--accent);flex-shrink:0}
+.card .sub{margin:5px 0 0;font-size:13.5px;color:var(--dim);line-height:1.55}
+
+/* Kartu ringkasan utama */
+.hero{margin-top:14px;background:var(--surface);border-radius:16px;padding:18px;outline:2px solid var(--text)}
+.hero.one{outline-color:var(--accent)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;border-radius:7px;padding:2px 10px;color:#fff;background:var(--grey);
+  font-family:"Barlow Condensed","Barlow",sans-serif;font-size:19px;font-weight:700;letter-spacing:.03em}
+.hero-top .filled{font-size:12.5px;font-weight:600;color:var(--dim)}
+.hero-title{margin:6px 0 0;font-size:14.5px;font-weight:600}
+.bigpct{display:flex;align-items:flex-end;gap:9px;margin-top:6px;flex-wrap:wrap}
+.bigpct .n{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:clamp(58px,10vw,76px);font-weight:700;line-height:.95}
+.bigpct .l{padding-bottom:9px;font-size:12.5px;font-weight:600;color:var(--dim)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px;text-align:center}
+.tile{background:var(--surface-alt);border-radius:10px;padding:10px 4px}
+.tile .n{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:25px;font-weight:600;line-height:1}
+.tile .l{margin-top:4px;font-size:11.5px;color:var(--dim);line-height:1.3}
+.tile.ok .n{color:var(--good)} .tile.no .n{color:var(--bad)} .tile.mt .n{color:var(--dim)}
+
+.btn-soft{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--surface-alt);
+  color:var(--text);font-size:12.5px;font-weight:700;padding:7px 13px;cursor:pointer;flex-shrink:0}
+.btn-soft:disabled{opacity:.55;cursor:default}
+
+/* Grafik per item */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-alt);
+  border-radius:16px;padding:4px;margin-top:14px}
+.seg button{border:0;border-radius:12px;background:transparent;color:var(--dim);
+  font-size:13.5px;font-weight:600;padding:8px 6px;cursor:pointer;line-height:1.25}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.chart-note{margin:9px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.5}
+.bars{margin-top:10px}
+.bar-row{display:grid;grid-template-columns:158px 1fr 196px;gap:12px;align-items:center;width:100%;
+  border:0;border-top:1px solid var(--border);background:transparent;color:var(--text);
+  text-align:left;padding:9px 2px;cursor:pointer;border-radius:0}
+.bar-row:first-child{border-top:0}
+.bar-row:hover{background:var(--surface-alt)}
+.bar-row.sel{background:var(--surface-alt);box-shadow:inset 3px 0 0 var(--accent)}
+.bar-name{font-weight:700;font-size:13.5px;letter-spacing:.01em;line-height:1.3}
+.bar-track{display:flex;height:20px;border-radius:6px;background:var(--surface-alt);overflow:hidden;border:1px solid var(--border)}
+.bar-track i{display:block;height:100%}
+.bar-track .g{background:var(--good)} .bar-track .r{background:var(--bad)} .bar-track .b{background:var(--blue)}
+.bar-val{font-size:13px;color:var(--dim);text-align:right;line-height:1.4}
+.bar-val b{color:var(--text)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12.5px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* Tabel rekap & detail */
+.twrap{overflow:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;text-align:right}
+thead th{font-size:12px;color:var(--dim);font-weight:600;text-align:right}
+th.l,td.l{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tr.total td{background:var(--surface-alt);font-weight:700;border-top:2px solid var(--border)}
+td .code{display:inline-block;border-radius:6px;padding:1px 8px;color:#fff;font-weight:700;font-size:12.5px;margin-right:8px}
+.rowbtn{border:0;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;
+  padding:2px 0;text-align:left;min-height:32px}
+.rowbtn:hover{color:var(--accent);text-decoration:underline}
+.pct-bad{color:var(--bad);font-weight:700}.pct-mid{color:var(--warn);font-weight:700}.pct-good{color:var(--good);font-weight:700}
+.dim{color:var(--dim)}
+
+.detail-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.detail-controls input[type=search]{flex:2 1 220px;border:1px solid var(--border);border-radius:999px;
+  background:var(--surface-alt);color:var(--text);padding:9px 16px;font-size:14px;min-width:0}
+.detail-controls select{flex:1 1 170px;border:1px solid var(--border);border-radius:999px;
+  background:var(--surface-alt);color:var(--text);padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-width:0}
+.detail-controls input:focus,.detail-controls select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.count{margin:12px 2px 0;font-size:13px;color:var(--dim)}
+.detail-wrap{max-height:76vh;border:1px solid var(--border);border-radius:12px}
+.detail-wrap table{font-size:11.5px;min-width:100%}
+.detail-wrap thead th{position:sticky;top:0;z-index:6;background:var(--surface);text-align:center;
+  border-bottom:1px solid var(--border)}
+.detail-wrap thead tr.sub th{top:37px;background:var(--surface-alt);font-size:11.5px;letter-spacing:.04em}
+.detail-wrap th.l,.detail-wrap td.l{text-align:left}
+.detail-wrap td.nik{color:var(--dim);font-weight:600}
+.detail-wrap td.nama{font-weight:700}
+.detail-wrap td.toko{color:var(--dim);font-size:10.5px}
+.detail-wrap .stick1{position:sticky;left:0;z-index:4;background:var(--surface);min-width:82px;max-width:82px;width:82px;overflow:hidden}
+.detail-wrap .stick2{position:sticky;left:82px;z-index:4;background:var(--surface);min-width:150px;max-width:150px;width:150px;
+  white-space:normal;overflow-wrap:break-word;line-height:1.25;
+  box-shadow:4px 0 6px -4px rgba(0,0,0,.30)}
+.detail-wrap thead .stick1,.detail-wrap thead .stick2{z-index:8}
+.detail-wrap tbody tr:hover td{background:var(--surface-alt)}
+.detail-wrap td.grp{border-left:1px solid var(--border)}
+td.acv{font-weight:700}
+td.acv.hi{color:var(--good)} td.acv.mid{color:var(--warn)} td.acv.lo{color:var(--bad)}
+.ket{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700}
+.ket.ok{background:rgba(30,142,90,.16);color:var(--good)}
+.ket.no{background:rgba(200,16,46,.13);color:var(--bad)}
+td.blank{color:var(--dim);text-align:center;background:var(--surface-alt)}
+.empty-msg{padding:32px 18px;text-align:center;color:var(--dim);font-size:14.5px}
+.note{margin-top:16px;font-size:13px;line-height:1.65;color:var(--dim)}
+.note b{color:var(--text)}
+
+@media(max-width:760px){
+  .wrap{padding:8px 12px 36px}
+  .filters{grid-template-columns:repeat(5,1fr);gap:7px 4px;padding:8px;border-radius:18px}
+  .filters .f>span{font-size:10px;padding-left:6px}
+  .filters select{font-size:10px;padding:6px 13px 6px 6px}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .card{padding:15px}
+  .hero{padding:15px}
+  .bar-row{grid-template-columns:1fr auto;grid-template-areas:"name val" "bar bar";row-gap:6px}
+  .bar-name{grid-area:name}.bar-val{grid-area:val}.bar-track{grid-area:bar}
+  .seg button{font-size:12.5px}
+  .card h2{font-size:21px}
+  .card .sub{font-size:12px}
+  table{font-size:11.5px}
+  th,td{padding:5px 6px}
+  thead th{font-size:10.5px}
+  .detail-wrap table{font-size:10.5px}
+  .detail-wrap thead tr.sub th{top:29px;font-size:9.5px}
+  .detail-controls input[type=search]{font-size:12px;padding:7px 12px}
+  .detail-controls select{font-size:12px;padding:7px 10px}
+  .count{font-size:11.5px}
+  .detail-wrap .stick1{min-width:74px;max-width:74px;width:74px}
+  .detail-wrap .stick2{left:74px;min-width:128px;max-width:128px;width:128px}
+}
+@media print{
+  .filters,.filter-note,.detail-controls{display:none}
+  body{background:#fff}.detail-wrap{max-height:none;overflow:visible}
+  .card,.hero{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="filters" aria-label="Filter toko, jabatan, nama, item, dan status">
+    <label class="f"><span>Toko</span><select id="fToko" aria-label="Filter toko"></select></label>
+    <label class="f"><span>Jabatan</span><select id="fJabatan" aria-label="Filter jabatan"></select></label>
+    <label class="f"><span>Nama</span><select id="fNama" aria-label="Filter nama"></select></label>
+    <label class="f"><span>Item</span><select id="fItem" aria-label="Filter item PSM"></select></label>
+    <label class="f"><span>Status</span><select id="fStatus" aria-label="Filter status tercapai">
+      <option value="">Semua</option>
+      <option value="tercapai" data-full="Tercapai" data-short="Tercapai">Tercapai</option>
+      <option value="tidak" data-full="Tidak Tercapai" data-short="Tidak">Tidak Tercapai</option>
+    </select></label>
+  </nav>
+  <p class="filter-note">Filter Toko/Jabatan/Nama/Item mengatur seluruh report; filter Status menyaring Detail per Karyawan.</p>
+
+  <header class="top">
+    <h1>MONITORING <span class="red">PSM</span></h1>
+    <p id="scopeLine">Area Septiani · 16 toko · 50 crew · 10 item PSM</p>
+    <p class="small">Monitoring PSM Week 2 (8–15 Des 2026). ACT = data kumulatif PSM Online (PDM &gt; Pencapaian Kasir), Periode 2, dibaca 11 Des 2026 sekitar 12.08–12.58 WIB; halaman PSM Online tidak menampilkan cut-off, jadi bukan klaim s.d. 10 Des atau 11 Des penuh. Target per crew = target toko dibagi rata jumlah crew.</p>
+  </header>
+
+  <p class="total-line" id="totalLine"></p>
+  <div id="warnBox"></div>
+
+  <section class="hero" id="hero" aria-label="Ringkasan utama"></section>
+  <p class="target-note" id="targetNote"></p>
+
+
+  <section class="card" aria-label="Grafik per item">
+    <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Grafik per Item</h2>
+    <p class="sub" id="chartSub"></p>
+    <div class="seg" role="group" aria-label="Pilih metrik grafik per item" id="metricSeg">
+      <button type="button" data-metric="pct" aria-pressed="true">% Tercapai</button>
+      <button type="button" data-metric="acv" aria-pressed="false">Rata-rata ACV</button>
+      <button type="button" data-metric="count" aria-pressed="false">Tercapai vs Tidak</button>
+    </div>
+    <p class="chart-note" id="chartNote" aria-live="polite"></p>
+    <div class="bars" id="bars"></div>
+    <div class="legend" id="chartLegend"></div>
+  </section>
+
+  <section class="card" aria-label="Rekap per item">
+    <h2>Rekap per Item</h2>
+    <p class="sub" id="rekapItemSub"></p>
+    <div class="twrap" id="rekapItem"></div>
+  </section>
+
+  <section class="card" aria-label="Rekap per toko">
+    <h2>Rekap per Toko</h2>
+    <p class="sub" id="rekapTokoSub"></p>
+    <div class="twrap" id="rekapToko"></div>
+  </section>
+
+  <section class="card" aria-label="Detail per karyawan">
+    <h2>Detail per Karyawan</h2>
+    <p class="sub">TARGET, ACT, ACV, dan KET tiap karyawan untuk item yang dipilih di filter atas.</p>
+    <div class="detail-controls">
+      <input id="fCari" type="search" placeholder="Cari nama / NIK…" aria-label="Cari nama atau NIK">
+      <select id="fUrut" aria-label="Urutkan detail">
+        <option value="">Urut: sesuai format</option>
+        <option value="toko">Urut: per toko</option>
+        <option value="desc">Urut: ACV tertinggi</option>
+        <option value="asc">Urut: ACV terendah</option>
+      </select>
+      <button type="button" class="btn-soft" id="btnCsv">Unduh CSV</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="twrap detail-wrap" id="tablebox"></div>
+  </section>
+
+  <div class="note">
+    <b>Cara baca:</b> ACV = ACT ÷ TARGET. <b>Tercapai</b> bila ACV ≥ 100%, selain itu <b>Tidak Tercapai</b>.
+    TARGET tiap crew adalah target toko dibagi rata jumlah crew di toko itu. Jika ACT crew tidak tampil di PSM Online, ACT ditampilkan 0 di halaman ini (di Google Sheet tetap "-") sehingga ACV 0% dan KET Tidak Tercapai.
+    % tercapai = jumlah tercapai ÷ data bertarget. Rata-rata ACV dihitung dari data bertarget saja.
+  </div>
+</div>
+
+<script>
+var ITEMS=["MAKARIZO","RICHEESE WFL KTG","MILKU","KAHF","DAIA DET","PRINGLES","GOOD TIME","FF SKM","LIFEBUOY BW","AQUA AIR MNRL"];
+var EMP=[["24125117", "ARIEL BOY SETIAWAN", "Crew", "W042-UTAMA BATANG KUIS", [[2.6, 0.0], [12.2, 0.0], [23.6, 0.0], [2.6, 0.0], [1.4, 0.0], [0.6, 0.0], [13.6, 0.0], [10.6, 0.0], [8.0, 0.0], [39.8, 0.0]]], ["25066727", "CARLI WIRANATA", "Crew", "W042-UTAMA BATANG KUIS", [[2.6, 0.0], [12.2, 1.0], [23.6, 16.0], [2.6, 1.0], [1.4, 0.0], [0.6, 0.0], [13.6, 5.0], [10.6, 0.0], [8.0, 3.0], [39.8, 10.0]]], ["25071075", "RIZKI ANANDA", "Crew", "W042-UTAMA BATANG KUIS", [[2.6, 0.0], [12.2, 1.0], [23.6, 124.0], [2.6, 0.0], [1.4, 0.0], [0.6, 0.0], [13.6, 1.0], [10.6, 1.0], [8.0, 0.0], [39.8, 6.0]]], ["25084429", "MUHAMMAD FAIZ RIDZWAN", "Crew", "W042-UTAMA BATANG KUIS", [[2.6, 0.0], [12.2, 0.0], [23.6, 12.0], [2.6, 0.0], [1.4, 0.0], [0.6, 1.0], [13.6, 11.0], [10.6, 4.0], [8.0, 0.0], [39.8, 9.0]]], ["26093739", "AMALIA PUTRI MARPAUNG", "Crew", "W042-UTAMA BATANG KUIS", [[2.6, 0.0], [12.2, 1.0], [23.6, 168.0], [2.6, 1.0], [1.4, 1.0], [0.6, 4.0], [13.6, 10.0], [10.6, 5.0], [8.0, 1.0], [39.8, 14.0]]], ["25114721", "FASYA NABILA PURBA", "Crew", "W480-BT KUIS TANJUNG SARI", [[8.0, 2.0], [39.5, 3.0], [86.5, 144.0], [7.5, 1.0], [7.5, 1.0], [3.0, 1.0], [45.0, 7.0], [35.0, 2.0], [24.0, 0.0], [114.0, 31.0]]], ["25121969", "MUHAMMAD RANDY ADRIANSYAH", "Crew", "W480-BT KUIS TANJUNG SARI", [[8.0, 2.0], [39.5, 0.0], [86.5, 74.0], [7.5, 0.0], [7.5, 1.0], [3.0, 0.0], [45.0, 12.0], [35.0, 2.0], [24.0, 0.0], [114.0, 17.0]]], ["25033547", "YUNITA SUCI SAFIRLI", "Crew", "W705-RUMBIA", [[5.0, 0.0], [20.66666667, 2.0], [64.0, 224.0], [7.333333333, 5.0], [4.333333333, 0.0], [2.666666667, 2.0], [35.33333333, 7.0], [25.66666667, 1.0], [9.666666667, 2.0], [103.3333333, 11.0]]], ["25107113", "ABIZAH RIZKY AMERIA SIAGIAN", "Crew", "W705-RUMBIA", [[5.0, 0.0], [20.66666667, 3.0], [64.0, 46.0], [7.333333333, 2.0], [4.333333333, 1.0], [2.666666667, 2.0], [35.33333333, 26.0], [25.66666667, 5.0], [9.666666667, 3.0], [103.3333333, 38.0]]], ["26085615", "DANAR BRIAN LESMANA", "Crew", "W705-RUMBIA", [[5.0, 0.0], [20.66666667, 1.0], [64.0, 10.0], [7.333333333, 0.0], [4.333333333, 0.0], [2.666666667, 0.0], [35.33333333, 3.0], [25.66666667, 47.0], [9.666666667, 1.0], [103.3333333, 17.0]]], ["23125462", "LIANA ANDINI", "Crew", "W853-PANCASILA", [[7.5, 1.0], [29.0, 2.0], [130.5, 180.0], [7.0, 1.0], [6.0, 0.0], [3.5, 3.0], [58.0, 4.0], [26.0, 5.0], [9.5, 1.0], [79.5, 13.0]]], ["25033538", "FEBI ANDINI", "Crew", "W853-PANCASILA", [[7.5, 3.0], [29.0, 11.0], [130.5, 36.0], [7.0, 4.0], [6.0, 0.0], [3.5, 2.0], [58.0, 15.0], [26.0, 7.0], [9.5, 2.0], [79.5, 11.0]]], ["22101560", "ANARICA SEPTYA", "Crew", "W713-SIMPANG JERMAL", [[2.833333333, 0.0], [26.83333333, 0.0], [53.0, 0.0], [5.0, 0.0], [3.333333333, 0.0], [2.833333333, 0.0], [23.66666667, 0.0], [23.0, 0.0], [7.5, 0.0], [57.33333333, 0.0]]], ["24065532", "M HARIYANDI", "Crew", "W713-SIMPANG JERMAL", [[2.833333333, 0.0], [26.83333333, 0.0], [53.0, 6.0], [5.0, 0.0], [3.333333333, 0.0], [2.833333333, 0.0], [23.66666667, 2.0], [23.0, 2.0], [7.5, 0.0], [57.33333333, 4.0]]], ["24073931", "PUTRI MIRANDA", "Crew", "W713-SIMPANG JERMAL", [[2.833333333, 0.0], [26.83333333, 0.0], [53.0, 10.0], [5.0, 1.0], [3.333333333, 0.0], [2.833333333, 2.0], [23.66666667, 16.0], [23.0, 13.0], [7.5, 1.0], [57.33333333, 8.0]]], ["25084416", "DINA AGRESIA BR TAMBUNAN", "Crew", "W713-SIMPANG JERMAL", [[2.833333333, 1.0], [26.83333333, 5.0], [53.0, 26.0], [5.0, 0.0], [3.333333333, 3.0], [2.833333333, 3.0], [23.66666667, 26.0], [23.0, 8.0], [7.5, 3.0], [57.33333333, 23.0]]], ["25092916", "CAHYA MUKHLISH ABDILLAH", "Crew", "W713-SIMPANG JERMAL", [[2.833333333, 0.0], [26.83333333, 0.0], [53.0, 0.0], [5.0, 0.0], [3.333333333, 0.0], [2.833333333, 0.0], [23.66666667, 0.0], [23.0, 0.0], [7.5, 0.0], [57.33333333, 0.0]]], ["26051058", "MAY PUTRI NATASHYA PANJAITAN", "Crew", "W713-SIMPANG JERMAL", [[2.833333333, 1.0], [26.83333333, 8.0], [53.0, 566.0], [5.0, 3.0], [3.333333333, 6.0], [2.833333333, 9.0], [23.66666667, 25.0], [23.0, 11.0], [7.5, 1.0], [57.33333333, 33.0]]], ["23107408", "INTAN FITRIANI", "Crew", "W015-MEDAN BATANG KUIS", [[1.2, 0.0], [4.6, 1.0], [40.8, 82.0], [4.2, 1.0], [1.0, 1.0], [0.8, 5.0], [7.2, 3.0], [20.6, 5.0], [4.0, 0.0], [40.4, 4.0]]], ["24071804", "MUHAMMAD RIFKI", "Crew", "W015-MEDAN BATANG KUIS", [[1.2, 0.0], [4.6, 1.0], [40.8, 8.0], [4.2, 0.0], [1.0, 0.0], [0.8, 0.0], [7.2, 0.0], [20.6, 4.0], [4.0, 0.0], [40.4, 20.0]]], ["25052052", "RIO VERDINAN", "Crew", "W015-MEDAN BATANG KUIS", [[1.2, 0.0], [4.6, 0.0], [40.8, 0.0], [4.2, 0.0], [1.0, 0.0], [0.8, 0.0], [7.2, 0.0], [20.6, 0.0], [4.0, 0.0], [40.4, 0.0]]], ["25080637", "ALFINO MADNUR", "Crew", "W015-MEDAN BATANG KUIS", [[1.2, 0.0], [4.6, 0.0], [40.8, 2.0], [4.2, 1.0], [1.0, 1.0], [0.8, 0.0], [7.2, 2.0], [20.6, 25.0], [4.0, 0.0], [40.4, 8.0]]], ["26094773", "SYAHRIDA SELASASMITA", "Crew", "W015-MEDAN BATANG KUIS", [[1.2, 0.0], [4.6, 0.0], [40.8, 21.0], [4.2, 1.0], [1.0, 1.0], [0.8, 2.0], [7.2, 3.0], [20.6, 14.0], [4.0, 0.0], [40.4, 14.0]]], ["25060973", "DINDA MAHARANI", "Crew", "W049-BERINGIN PASAR VII", [[6.5, 1.0], [25.5, 4.0], [108.5, 10.0], [13.0, 2.0], [10.0, 2.0], [9.5, 3.0], [40.0, 10.0], [24.0, 4.0], [14.0, 2.0], [54.0, 73.0]]], ["26101314", "ADELIA PUTRI SYAFANA", "Crew", "W049-BERINGIN PASAR VII", [[6.5, 4.0], [25.5, 13.0], [108.5, 16.0], [13.0, 4.0], [10.0, 3.0], [9.5, 5.0], [40.0, 40.0], [24.0, 3.0], [14.0, 2.0], [54.0, 13.0]]], ["24101651", "JULIANI LUBIS", "Crew", "W051-M. YAKUB LUBIS", [[12.5, 1.0], [22.0, 0.0], [50.5, 86.0], [14.0, 0.0], [9.5, 0.0], [7.5, 0.0], [23.0, 5.0], [16.5, 1.0], [14.5, 1.0], [45.5, 5.0]]], ["25110629", "ELA WAHYUNI", "Crew", "W051-M. YAKUB LUBIS", [[12.5, 0.0], [22.0, 0.0], [50.5, 72.0], [14.0, 2.0], [9.5, 0.0], [7.5, 0.0], [23.0, 2.0], [16.5, 4.0], [14.5, 1.0], [45.5, 28.0]]], ["25035341", "DEWI KARTIKA", "Crew", "W080-BESAR TEMBUNG 3", [[23.0, 0.0], [36.5, 7.0], [73.0, 20.0], [23.0, 3.0], [10.0, 1.0], [24.0, 1.0], [63.0, 12.0], [35.0, 62.0], [16.0, 0.0], [67.0, 62.0]]], ["26093791", "BAGUS SETIAWAN", "Crew", "W080-BESAR TEMBUNG 3", [[23.0, 1.0], [36.5, 2.0], [73.0, 12.0], [23.0, 2.0], [10.0, 3.0], [24.0, 1.0], [63.0, 20.0], [35.0, 5.0], [16.0, 0.0], [67.0, 15.0]]], ["25061014", "M. T.DERMAWAN MANIHURUK", "Crew", "W165-SEI ROTAN", [[21.5, 0.0], [20.0, 1.0], [90.5, 190.0], [18.0, 2.0], [9.5, 0.0], [11.0, 2.0], [30.0, 7.0], [21.0, 2.0], [17.5, 0.0], [44.0, 2.0]]], ["25101759", "DIAH CHAIRIN AIDILA", "Crew", "W165-SEI ROTAN", [[21.5, 2.0], [20.0, 2.0], [90.5, 40.0], [18.0, 1.0], [9.5, 2.0], [11.0, 1.0], [30.0, 8.0], [21.0, 2.0], [17.5, 1.0], [44.0, 20.0]]], ["24083316", "DHINI RAMADHANI", "Crew", "W401-BUSTAMAM", [[9.25, 2.0], [19.75, 2.0], [57.0, 69.0], [8.25, 7.0], [7.0, 2.0], [7.5, 0.0], [42.0, 32.0], [15.25, 10.0], [14.25, 1.0], [46.5, 26.0]]], ["25103388", "ABDUL KAIDIR JAILANI", "Crew", "W401-BUSTAMAM", [[9.25, 1.0], [19.75, 1.0], [57.0, 31.0], [8.25, 0.0], [7.0, 0.0], [7.5, 0.0], [42.0, 6.0], [15.25, 0.0], [14.25, 0.0], [46.5, 22.0]]], ["25122453", "RAIHAN ALFIQIH", "Crew", "W401-BUSTAMAM", [[9.25, 1.0], [19.75, 0.0], [57.0, 14.0], [8.25, 0.0], [7.0, 0.0], [7.5, 1.0], [42.0, 8.0], [15.25, 1.0], [14.25, 1.0], [46.5, 8.0]]], ["26072468", "PUTRI RAMADHANI", "Crew", "W401-BUSTAMAM", [[9.25, 1.0], [19.75, 17.0], [57.0, 132.0], [8.25, 0.0], [7.0, 2.0], [7.5, 2.0], [42.0, 30.0], [15.25, 7.0], [14.25, 2.0], [46.5, 26.0]]], ["26033251", "SURIYA PASKA ARIANTO SIMARMATA", "Crew", "W432-SIDOMULYO", [[23.5, 3.0], [22.0, 5.0], [68.5, 196.0], [21.0, 2.0], [10.5, 3.0], [6.0, 1.0], [25.5, 12.0], [20.5, 9.0], [14.0, 1.0], [41.0, 12.0]]], ["26094775", "SISKA AMELIA", "Crew", "W432-SIDOMULYO", [[23.5, 0.0], [22.0, 1.0], [68.5, 12.0], [21.0, 1.0], [10.5, 0.0], [6.0, 0.0], [25.5, 17.0], [20.5, 14.0], [14.0, 1.0], [41.0, 8.0]]], ["24051633", "LILI APRIL LIYANI", "Crew", "W561-DESA KOLAM", [[4.0, 0.0], [4.4, 12.0], [36.0, 26.0], [2.8, 0.0], [1.0, 1.0], [0.8, 0.0], [15.0, 10.0], [18.8, 8.0], [4.4, 5.0], [29.4, 14.0]]], ["25021637", "SYARIAL ARIEF", "Crew", "W561-DESA KOLAM", [[4.0, 0.0], [4.4, 0.0], [36.0, 0.0], [2.8, 0.0], [1.0, 0.0], [0.8, 0.0], [15.0, 0.0], [18.8, 0.0], [4.4, 0.0], [29.4, 0.0]]], ["25065825", "BAGAS ASWADI", "Crew", "W561-DESA KOLAM", [[4.0, 0.0], [4.4, 0.0], [36.0, 0.0], [2.8, 0.0], [1.0, 0.0], [0.8, 0.0], [15.0, 0.0], [18.8, 0.0], [4.4, 0.0], [29.4, 0.0]]], ["25101746", "ARDHI MU'ARIF", "Crew", "W561-DESA KOLAM", [[4.0, 1.0], [4.4, 1.0], [36.0, 6.0], [2.8, 1.0], [1.0, 0.0], [0.8, 0.0], [15.0, 2.0], [18.8, 0.0], [4.4, 0.0], [29.4, 8.0]]], ["26046009", "SYAHPUTRA", "Crew", "W561-DESA KOLAM", [[4.0, 0.0], [4.4, 0.0], [36.0, 2.0], [2.8, 0.0], [1.0, 0.0], [0.8, 0.0], [15.0, 0.0], [18.8, 0.0], [4.4, 0.0], [29.4, 0.0]]], ["25105348", "LIZA RAHMADANI SIAGIAN", "Crew", "W597-PUSAKA PSR XI", [[20.33333333, 0.0], [14.33333333, 15.0], [81.0, 84.0], [8.666666667, 0.0], [7.333333333, 0.0], [7.0, 2.0], [43.0, 43.0], [11.66666667, 2.0], [12.66666667, 0.0], [39.33333333, 20.0]]], ["26030032", "ENDANG SUHANDOKO", "Crew", "W597-PUSAKA PSR XI", [[20.33333333, 0.0], [14.33333333, 2.0], [81.0, 11.0], [8.666666667, 1.0], [7.333333333, 3.0], [7.0, 1.0], [43.0, 4.0], [11.66666667, 13.0], [12.66666667, 0.0], [39.33333333, 18.0]]], ["26055853", "VIOLA JAYA SRI ARTANTI SILITONGA", "Crew", "W597-PUSAKA PSR XI", [[20.33333333, 1.0], [14.33333333, 0.0], [81.0, 272.0], [8.666666667, 3.0], [7.333333333, 1.0], [7.0, 0.0], [43.0, 18.0], [11.66666667, 2.0], [12.66666667, 1.0], [39.33333333, 20.0]]], ["25050315", "SRI WULAN", "Crew", "W802-TEMBUNG PASAR IX", [[3.0, 0.0], [37.5, 1.0], [60.5, 106.0], [8.5, 0.0], [4.5, 1.0], [1.5, 0.0], [38.5, 11.0], [24.5, 2.0], [8.5, 1.0], [76.5, 4.0]]], ["25085649", "MUHAMMAD DAVID PRATAMA", "Crew", "W802-TEMBUNG PASAR IX", [[3.0, 0.0], [37.5, 1.0], [60.5, 82.0], [8.5, 2.0], [4.5, 1.0], [1.5, 2.0], [38.5, 7.0], [24.5, 4.0], [8.5, 1.0], [76.5, 12.0]]], ["24012269", "EMIA YOLANDA SIPAYUNG", "Crew", "W955-BK TANJUNG SARI", [[3.0, 0.0], [15.33333333, 0.0], [16.0, 0.0], [3.333333333, 0.0], [1.666666667, 0.0], [0.6666666667, 0.0], [5.0, 0.0], [16.33333333, 0.0], [3.0, 0.0], [34.0, 0.0]]], ["26070704", "AHMAD FAHMI AKMALUS SYAKHA", "Crew", "W955-BK TANJUNG SARI", [[3.0, 6.0], [15.33333333, 4.0], [16.0, 20.0], [3.333333333, 4.0], [1.666666667, 0.0], [0.6666666667, 0.0], [5.0, 4.0], [16.33333333, 2.0], [3.0, 1.0], [34.0, 10.0]]], ["26076881", "TASYA EMILIZA SIREGAR", "Crew", "W955-BK TANJUNG SARI", [[3.0, 0.0], [15.33333333, 0.0], [16.0, 0.0], [3.333333333, 0.0], [1.666666667, 0.0], [0.6666666667, 0.0], [5.0, 0.0], [16.33333333, 0.0], [3.0, 0.0], [34.0, 0.0]]]];
+var $=function(id){return document.getElementById(id)};
+var fToko=$("fToko"),fJabatan=$("fJabatan"),fNama=$("fNama"),
+    fItem=$("fItem"),fStatus=$("fStatus"),fCari=$("fCari"),fUrut=$("fUrut");
+var metric="pct";
+var STORE_COLORS=["#c8102e","#1d6fb8","#0f8a6d","#e8a020","#7c4dbd","#d95d39","#2a9d8f","#4361ee","#b5179e","#6a994e"];
+
+var stores=[]; EMP.forEach(function(e){if(stores.indexOf(e[3])<0)stores.push(e[3])});
+function storeCode(s){var i=s.indexOf("-");return i<0?s:s.slice(0,i)}
+function storeName(s){var i=s.indexOf("-");return i<0?"":s.slice(i+1)}
+function storeColor(s){return STORE_COLORS[stores.indexOf(s)%STORE_COLORS.length]}
+
+/* Pilihan awal cukup "Semua" (labelnya di atas kotak). Di HP teks pilihan
+   dipersingkat (data-short) agar muat 5 kolom 1 baris tanpa terpotong; nilai
+   filternya tetap sama. */
+function opt(value,full,short){
+  return '<option value="'+esc(value)+'" data-full="'+esc(full)+'" data-short="'+esc(short||full)+'">'+
+    esc(full)+'</option>';
+}
+var ITEMS_SHORT=["MAKARIZO","RICHEESE","MILKU","KAHF","DAIA DET","PRINGLES","GOOD TIME","FF SKM","LIFEBUOY","AQUA"];
+fToko.innerHTML='<option value="">Semua</option>'+stores.map(function(s){
+  return opt(s,storeCode(s)+" — "+storeName(s),storeCode(s))}).join("");
+var jabatans=[]; EMP.forEach(function(e){if(jabatans.indexOf(e[2])<0)jabatans.push(e[2])});
+fJabatan.innerHTML='<option value="">Semua</option>'+jabatans.map(function(j){
+  return opt(j,j)}).join("");
+fNama.innerHTML='<option value="">Semua</option>'+
+  EMP.slice().sort(function(a,b){return a[1]<b[1]?-1:(a[1]>b[1]?1:0)}).map(function(e){
+    return opt(e[0],e[1])}).join("");
+fItem.innerHTML='<option value="-1">Semua</option>'+ITEMS.map(function(s,i){
+  return opt(String(i),s,ITEMS_SHORT[i])}).join("");
+var mqMobile=window.matchMedia("(max-width:760px)");
+function applyFilterLabels(){
+  var short=mqMobile.matches;
+  Array.prototype.forEach.call(document.querySelectorAll(".filters option[data-full]"),function(o){
+    o.textContent=short?o.getAttribute("data-short"):o.getAttribute("data-full");
+  });
+}
+applyFilterLabels();
+if(mqMobile.addEventListener)mqMobile.addEventListener("change",applyFilterLabels);
+else if(mqMobile.addListener)mqMobile.addListener(applyFilterLabels);
+
+/* Target per crew dari GSheet REKAP BY NIK (target toko dibagi rata
+   jumlah crew), lengkap untuk semua item termasuk yang ACT-nya kosong.
+   ACT tidak tampil di PSM Online = 0 di halaman ini. Total TARGET/ACT halaman
+   ini sama dengan GSheet: 10.619 / 5.149. */
+var STORE_TARGET={};
+EMP.forEach(function(e){e[4].forEach(function(c,i){
+  if(c) STORE_TARGET[e[3]+"|"+i]=c[0];
+})});
+function effCell(e,i){
+  var t=STORE_TARGET[e[3]+"|"+i];
+  if(t==null) return null;
+  var c=e[4][i];
+  return [t, c?c[1]:0];
+}
+function selEmployee(){
+  if(!fNama.value) return null;
+  for(var k=0;k<EMP.length;k++) if(EMP[k][0]===fNama.value) return EMP[k];
+  return null;
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function fmtN(v){return (Math.round(v*100)/100).toLocaleString("id-ID",{maximumFractionDigits:2})}
+function fmtInt(v){return v.toLocaleString("id-ID")}
+function fmtPct(v){return v==null?"—":v.toFixed(1).replace(".",",")+"%"}
+function acv(cell){return cell[1]/cell[0]}
+function pctClass(v){return v==null?"dim":(v>=80?"pct-good":(v>=50?"pct-mid":"pct-bad"))}
+function pctColor(v){return v>=80?"var(--good)":(v>=50?"var(--warn)":"var(--bad)")}
+
+function selItems(){var v=parseInt(fItem.value,10);return v<0?ITEMS.map(function(_,i){return i}):[v]}
+function filterLabel(){
+  var toko=fToko.value?storeCode(fToko.value)+" — "+storeName(fToko.value):"Semua Toko (16 toko)";
+  var item=selItems().length===10?"Semua Item (10 item)":ITEMS[selItems()[0]];
+  var emp=selEmployee();
+  var parts=[toko];
+  if(fJabatan.value) parts.push("Jabatan "+fJabatan.value);
+  if(emp) parts.push(emp[1]+" (NIK "+emp[0]+")");
+  parts.push(item);
+  return parts.join("  •  ");
+}
+
+/* Baris karyawan yang diatur 4 filter atas: toko, jabatan, nama,
+   dan item. Pencarian nama/NIK di detail hanya menyaring detail. */
+function baseRows(){
+  return EMP.filter(function(e){
+    if(fToko.value && e[3]!==fToko.value) return false;
+    if(fJabatan.value && e[2]!==fJabatan.value) return false;
+    if(fNama.value && e[0]!==fNama.value) return false;
+    return true;
+  });
+}
+/* Status karyawan mengikuti KET: item terpilih memakai ACT >= TARGET item
+   itu; item Semua memakai total ACT >= total TARGET seluruh item.
+   Tanpa target = tidak berstatus (tidak masuk Tercapai maupun Tidak). */
+function statusOf(e,idxs){
+  var target=0,act=0,has=false;
+  idxs.forEach(function(i){
+    var c=effCell(e,i);
+    if(c){has=true;target+=c[0];act+=c[1];}
+  });
+  if(!has) return "";
+  return act>=target?"tercapai":"tidak";
+}
+function stats(rows,idxs){
+  var ok=0,no=0,blank=0,acvSum=0;
+  rows.forEach(function(e){idxs.forEach(function(i){
+    var c=effCell(e,i);
+    if(!c)blank++; else {acvSum+=acv(c); if(acv(c)>=1)ok++; else no++;}
+  })});
+  var filled=ok+no;
+  return {ok:ok,no:no,blank:blank,filled:filled,
+    pctOk:filled?ok/filled*100:null, avgAcv:filled?acvSum/filled*100:null};
+}
+
+function render(){
+  var rows=baseRows(), idxs=selItems(), st=stats(rows,idxs);
+  var oneStore=!!fToko.value;
+  var emp=selEmployee();
+  var scopeName=emp?emp[1]:(oneStore?storeCode(fToko.value)+" — "+storeName(fToko.value):"Semua Toko");
+  var itemName=idxs.length===10?"10 item PSM":ITEMS[idxs[0]];
+
+  $("scopeLine").textContent=scopeName+
+    (emp?" · "+emp[2]+" · "+storeCode(emp[3])+" — "+storeName(emp[3]):"")+
+    (!emp&&fJabatan.value?" · Jabatan "+fJabatan.value:"")+
+    " · "+itemName;
+  $("totalLine").innerHTML="Total "+esc(scopeName)+": <strong>"+fmtInt(st.filled)+" data bertarget</strong>"+
+    " · tercapai "+fmtPct(st.pctOk)+" · tidak tercapai "+fmtInt(st.no)+
+    " · tanpa target "+fmtInt(st.blank);
+  $("warnBox").innerHTML=(st.filled&&st.no>st.ok)?
+    '<div class="warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>'+
+    '<p style="margin:0"><strong>'+esc(scopeName)+'</strong> perlu perhatian: '+fmtInt(st.no)+" dari "+
+    fmtInt(st.filled)+" data bertarget ("+fmtPct(st.no/st.filled*100)+") tidak tercapai, "+
+    "tercapai hanya "+fmtPct(st.pctOk)+".</p></div>":"";
+
+  var hero=$("hero");
+  hero.className="hero"+(oneStore?" one":"");
+  hero.innerHTML=
+    '<div class="hero-top"><span class="badge" style="background:'+(oneStore?storeColor(fToko.value):"#8a94a6")+'">'+
+      esc(oneStore?storeCode(fToko.value):"SEMUA TOKO")+'</span>'+
+      '<span class="filled">'+fmtInt(st.filled)+' data bertarget</span></div>'+
+    '<p class="hero-title">'+esc(emp?emp[1]+" · "+emp[2]+" · "+storeName(emp[3]):
+      (oneStore?storeName(fToko.value):"Gabungan 16 toko"))+" — "+esc(itemName)+'</p>'+
+    '<div class="bigpct"><span class="n" style="color:'+(st.pctOk==null?"var(--dim)":pctColor(st.pctOk))+'">'+
+      fmtPct(st.pctOk)+'</span><span class="l">% tercapai dari data bertarget</span></div>'+
+    '<div class="tiles">'+
+      tile(fmtInt(rows.length),"Karyawan tampil","")+
+      tile(fmtInt(st.filled),"Data bertarget","")+
+      tile(fmtInt(st.ok),"Tercapai","ok")+
+      tile(fmtInt(st.no),"Tidak Tercapai","no")+
+      tile(fmtInt(st.blank),"Tanpa Target","mt")+
+      tile(fmtPct(st.avgAcv),"Rata-rata ACV","")+
+    '</div>';
+
+  $("targetNote").textContent=st.blank?
+    "Catatan target: "+fmtInt(st.blank)+" sel pada filter ini targetnya kosong karena kombinasi toko–item "+
+    "tersebut memang tidak punya target di sumber (total 83 sel); ACT ditampilkan 0 dan ACV/KET kosong. "+
+    "Target tidak diambil dari toko lain.":"";
+
+  /* Grafik per item */
+  var itemStats=idxs.map(function(i){return {i:i,name:ITEMS[i],st:stats(rows,[i])}});
+  $("chartSub").textContent=(idxs.length===10?"10 item PSM":"Item "+ITEMS[idxs[0]]+" saja")+
+    " · "+scopeName+
+    ". Ketuk baris item untuk menampilkan item itu saja; ketuk lagi untuk semua item.";
+  var notes={
+    pct:"Grafik: % tercapai tiap item (tercapai ÷ data bertarget).",
+    acv:"Grafik: rata-rata ACV tiap item dari data bertarget. Skala bar mengikuti nilai tertinggi yang tampil.",
+    count:"Grafik: jumlah tercapai vs tidak tercapai tiap item; lebar bar = proporsi dari data bertarget."
+  };
+  $("chartNote").textContent=notes[metric];
+  var maxAcv=0; itemStats.forEach(function(x){if(x.st.avgAcv&&x.st.avgAcv>maxAcv)maxAcv=x.st.avgAcv});
+  $("bars").innerHTML=itemStats.map(function(x){
+    var s=x.st, bar="", val="";
+    if(!s.filled){bar='<i style="width:0%"></i>';val="tidak ada target di sumber";}
+    else if(metric==="pct"){
+      bar='<i class="g" style="width:'+Math.max(s.pctOk,s.ok?1.5:0)+'%"></i>';
+      val="<b>"+fmtPct(s.pctOk)+"</b> tercapai · "+fmtInt(s.ok)+" dari "+fmtInt(s.filled)+" bertarget";
+    }else if(metric==="acv"){
+      bar='<i class="b" style="width:'+(maxAcv?s.avgAcv/maxAcv*100:0)+'%"></i>';
+      val="<b>"+fmtPct(s.avgAcv)+"</b> rata-rata ACV · "+fmtInt(s.filled)+" bertarget";
+    }else{
+      bar='<i class="g" style="width:'+s.pctOk+'%"></i><i class="r" style="width:'+(100-s.pctOk)+'%"></i>';
+      val="<b>"+fmtInt(s.ok)+" tercapai</b> · "+fmtInt(s.no)+" tidak";
+    }
+    return '<button type="button" class="bar-row'+(idxs.length===1?" sel":"")+'" data-item="'+x.i+'" '+
+      'aria-label="Tampilkan item '+esc(x.name)+' saja"><span class="bar-name">'+esc(x.name)+'</span>'+
+      '<span class="bar-track">'+bar+'</span><span class="bar-val">'+val+'</span></button>';
+  }).join("");
+  $("chartLegend").innerHTML=metric==="acv"
+    ? '<span><i class="dot" style="background:var(--blue)"></i>Rata-rata ACV</span><span>Tanpa target tidak masuk hitungan</span>'
+    : '<span><i class="dot" style="background:var(--good)"></i>Tercapai</span>'+
+      (metric==="count"?'<span><i class="dot" style="background:var(--bad)"></i>Tidak Tercapai</span>':"")+
+      '<span>Tanpa target tidak masuk hitungan</span>';
+  Array.prototype.forEach.call(document.querySelectorAll(".bar-row"),function(b){
+    b.onclick=function(){
+      var i=b.getAttribute("data-item");
+      fItem.value=(fItem.value===i)?"-1":i; render();
+    };
+  });
+
+  /* Rekap per item */
+  $("rekapItemSub").textContent="Mengikuti filter di atas: "+filterLabel()+". Ketuk nama item untuk menyaring ke item itu saja.";
+  var ri='<table><thead><tr><th class="l">Item</th><th>Bertarget</th><th>Tercapai</th><th>Tidak</th>'+
+    '<th>Tanpa Target</th><th>% Tercapai</th><th>Rata-rata ACV</th></tr></thead><tbody>';
+  itemStats.forEach(function(x){
+    ri+='<tr><td class="l"><button type="button" class="rowbtn" data-item="'+x.i+'">'+esc(x.name)+'</button></td>'+
+      "<td>"+fmtInt(x.st.filled)+"</td><td>"+fmtInt(x.st.ok)+"</td><td>"+fmtInt(x.st.no)+"</td>"+
+      '<td class="dim">'+fmtInt(x.st.blank)+'</td>'+
+      '<td class="'+pctClass(x.st.pctOk)+'">'+fmtPct(x.st.pctOk)+"</td>"+
+      "<td>"+fmtPct(x.st.avgAcv)+"</td></tr>";
+  });
+  ri+='<tr class="total"><td class="l">TOTAL</td><td>'+fmtInt(st.filled)+"</td><td>"+fmtInt(st.ok)+"</td><td>"+
+    fmtInt(st.no)+"</td><td>"+fmtInt(st.blank)+'</td><td class="'+pctClass(st.pctOk)+'">'+fmtPct(st.pctOk)+
+    "</td><td>"+fmtPct(st.avgAcv)+"</td></tr>";
+  $("rekapItem").innerHTML=ri+"</tbody></table>";
+  Array.prototype.forEach.call($("rekapItem").querySelectorAll("[data-item]"),function(b){
+    b.onclick=function(){
+      var i=b.getAttribute("data-item");
+      fItem.value=(fItem.value===i)?"-1":i; render();
+    };
+  });
+
+  /* Rekap per toko */
+  var byStore={};
+  rows.forEach(function(e){(byStore[e[3]]=byStore[e[3]]||[]).push(e)});
+  var storeStats=Object.keys(byStore).map(function(s){
+    return {store:s,emp:byStore[s].length,st:stats(byStore[s],idxs)};
+  }).sort(function(a,b){
+    var pa=a.st.pctOk==null?-1:a.st.pctOk, pb=b.st.pctOk==null?-1:b.st.pctOk;
+    return pb-pa || b.st.ok-a.st.ok || (a.store<b.store?-1:1);
+  });
+  $("rekapTokoSub").textContent=oneStore
+    ? "Toko "+scopeName+" saja, mengikuti filter di atas. Pilih Semua Toko untuk melihat gabungan 16 toko."
+    : "Diurutkan dari % tercapai tertinggi, mengikuti filter di atas. Ketuk nama toko untuk melihat toko itu saja.";
+  var rt='<table><thead><tr><th class="l">Toko</th><th>Karyawan</th><th>Bertarget</th><th>Tercapai</th><th>Tidak</th>'+
+    '<th>Tanpa Target</th><th>% Tercapai</th><th>Rata-rata ACV</th></tr></thead><tbody>';
+  if(!storeStats.length) rt+='<tr><td class="l dim" colspan="8">Tidak ada toko yang cocok dengan filter ini.</td></tr>';
+  storeStats.forEach(function(x){
+    rt+='<tr><td class="l"><button type="button" class="rowbtn" data-store="'+esc(x.store)+'">'+
+      '<span class="code" style="background:'+storeColor(x.store)+'">'+esc(storeCode(x.store))+"</span>"+
+      esc(storeName(x.store))+"</button></td>"+
+      "<td>"+fmtInt(x.emp)+"</td><td>"+fmtInt(x.st.filled)+"</td><td>"+fmtInt(x.st.ok)+"</td><td>"+
+      fmtInt(x.st.no)+'</td><td class="dim">'+fmtInt(x.st.blank)+'</td>'+
+      '<td class="'+pctClass(x.st.pctOk)+'">'+fmtPct(x.st.pctOk)+"</td>"+
+      "<td>"+fmtPct(x.st.avgAcv)+"</td></tr>";
+  });
+  rt+='<tr class="total"><td class="l">TOTAL</td><td>'+fmtInt(rows.length)+"</td><td>"+fmtInt(st.filled)+
+    "</td><td>"+fmtInt(st.ok)+"</td><td>"+fmtInt(st.no)+"</td><td>"+fmtInt(st.blank)+
+    '</td><td class="'+pctClass(st.pctOk)+'">'+fmtPct(st.pctOk)+"</td><td>"+fmtPct(st.avgAcv)+"</td></tr>";
+  $("rekapToko").innerHTML=rt+"</tbody></table>";
+  Array.prototype.forEach.call($("rekapToko").querySelectorAll("[data-store]"),function(b){
+    b.onclick=function(){
+      var s=b.getAttribute("data-store");
+      fToko.value=(fToko.value===s)?"":s; render();
+    };
+  });
+
+  renderDetail();
+}
+function tile(n,l,cls){
+  return '<div class="tile '+(cls||"")+'"><div class="n">'+n+'</div><div class="l">'+l+"</div></div>";
+}
+
+function detailRows(){
+  var q=fCari.value.trim().toLowerCase(), idxs=selItems();
+  var view=baseRows().filter(function(e){
+    if(fStatus.value && statusOf(e,idxs)!==fStatus.value) return false;
+    return !q || e[1].toLowerCase().indexOf(q)>=0 || e[0].indexOf(q)>=0;
+  });
+  if(fUrut.value==="toko"){
+    view=view.slice().sort(function(a,b){
+      if(a[3]!==b[3]) return a[3]<b[3]?-1:1;
+      return a[1]<b[1]?-1:(a[1]>b[1]?1:0);
+    });
+  }else if(fUrut.value){
+    var key=function(e){
+      var vals=idxs.map(function(i){return effCell(e,i)}).filter(Boolean).map(acv);
+      return vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:null;
+    };
+    view=view.slice().sort(function(a,b){
+      var ka=key(a),kb=key(b);
+      if(ka===null&&kb===null)return 0; if(ka===null)return 1; if(kb===null)return -1;
+      return fUrut.value==="desc"?kb-ka:ka-kb;
+    });
+  }
+  return view;
+}
+
+function renderDetail(){
+  var idxs=selItems(), view=detailRows();
+  $("count").textContent="Menampilkan "+view.length+" dari "+EMP.length+" karyawan · "+filterLabel()+
+    (fStatus.value?"  •  Status "+(fStatus.value==="tercapai"?"Tercapai":"Tidak Tercapai"):"")+
+    (idxs.length===10?" — geser tabel ke samping untuk melihat semua item":"");
+  if(!view.length){
+    $("tablebox").innerHTML='<div class="empty-msg">Tidak ada karyawan yang cocok dengan filter dan pencarian ini.</div>';
+    return;
+  }
+  var h='<table><thead><tr>'+
+    '<th class="l stick1" rowspan="2">NIK</th><th class="l stick2" rowspan="2">Nama</th>'+
+    '<th class="l" rowspan="2">Jabatan</th><th class="l" rowspan="2">Toko</th>'+
+    idxs.map(function(i){return '<th colspan="4">'+esc(ITEMS[i])+"</th>"}).join("")+
+    '</tr><tr class="sub">'+
+    idxs.map(function(){return "<th>TARGET</th><th>ACT</th><th>ACV</th><th>KET</th>"}).join("")+
+    "</tr></thead><tbody>";
+  view.forEach(function(e){
+    h+='<tr><td class="l nik stick1">'+esc(e[0])+'</td><td class="l nama stick2">'+esc(e[1])+"</td>"+
+       '<td class="l">'+esc(e[2])+'</td><td class="l toko">'+esc(e[3])+"</td>";
+    idxs.forEach(function(i){
+      var c=effCell(e,i);
+      if(!c){h+='<td class="blank grp">—</td><td class="blank">0</td><td class="blank">—</td><td class="blank">—</td>';return}
+      var a=acv(c), cls=a>=1?"hi":(a>=0.5?"mid":"lo");
+      h+='<td class="grp">'+fmtN(c[0])+"</td><td>"+fmtN(c[1])+"</td>"+
+         '<td class="acv '+cls+'">'+fmtPct(a*100)+"</td>"+
+         "<td>"+(a>=1?'<span class="ket ok">Tercapai</span>':'<span class="ket no">Tidak Tercapai</span>')+"</td>";
+    });
+    h+="</tr>";
+  });
+  $("tablebox").innerHTML=h+"</tbody></table>";
+}
+
+$("btnCsv").onclick=function(){
+  var rows=detailRows(), idxs=selItems();
+  var head=["NIK","Nama","Jabatan","Toko"];
+  idxs.forEach(function(i){head.push(ITEMS[i]+" TARGET",ITEMS[i]+" ACT",ITEMS[i]+" ACV %",ITEMS[i]+" KET")});
+  var lines=[head.join(";")];
+  rows.forEach(function(e){
+    var r=[e[0],e[1],e[2],e[3]];
+    idxs.forEach(function(i){
+      var c=effCell(e,i);
+      if(!c)r.push("",0,"","");
+      else r.push(c[0],c[1],Math.round(acv(c)*1000)/10,acv(c)>=1?"Tercapai":"Tidak Tercapai");
+    });
+    lines.push(r.join(";"));
+  });
+  downloadBlob(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),"monitoring-psm.csv");
+};
+function downloadBlob(blob,name){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+
+Array.prototype.forEach.call($("metricSeg").querySelectorAll("[data-metric]"),function(b){
+  b.onclick=function(){
+    metric=b.getAttribute("data-metric");
+    Array.prototype.forEach.call($("metricSeg").querySelectorAll("[data-metric]"),function(x){
+      x.setAttribute("aria-pressed",x===b?"true":"false");
+    });
+    render();
+  };
+});
+function pickEmployee(nik){
+  fNama.value=nik;
+  var emp=selEmployee();
+  if(emp){fToko.value=emp[3]; fJabatan.value=emp[2];}
+  render();
+}
+fNama.onchange=function(){pickEmployee(fNama.value)};
+function scopeChanged(){
+  var emp=selEmployee();
+  if(emp&&((fToko.value&&emp[3]!==fToko.value)||(fJabatan.value&&emp[2]!==fJabatan.value))){
+    fNama.value="";
+  }
+  render();
+}
+fToko.onchange=scopeChanged;
+fJabatan.onchange=scopeChanged;
+fItem.onchange=render;
+fStatus.onchange=renderDetail;
+fCari.oninput=renderDetail;
+fUrut.onchange=renderDetail;
+render();
+</script>
+</body>
+</html>
