@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>MONITORING PSM SEPTIANI W2</title>
+<title>Monitoring PSM Septiani per Kasir — Week 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -183,10 +183,120 @@ td.blank{color:var(--dim);text-align:center;background:var(--surface-alt)}
   body{background:#fff}.detail-wrap{max-height:none;overflow:visible}
   .card,.hero{break-inside:avoid}
 }
+
+/* Pilihan periode: Week 3 (terbaru) dan Week 2 (history, tidak diubah) */
+.period-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:6px;box-shadow:var(--shadow)}
+.period-tabs button{border:0;border-radius:13px;background:transparent;color:var(--dim);
+  font-family:"Barlow Condensed","Barlow",sans-serif;font-size:19px;font-weight:700;letter-spacing:.02em;
+  padding:9px 6px;cursor:pointer;line-height:1.15}
+.period-tabs button small{display:block;font-family:"Barlow",system-ui,sans-serif;font-size:11.5px;font-weight:600;letter-spacing:0}
+.period-tabs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.w3-filters{grid-template-columns:repeat(5,1fr)}
+.w3-table td:first-child,.w3-table th:first-child{white-space:normal;min-width:118px}
+.w3-table .sub2{display:block;font-size:11px;color:var(--dim);font-weight:500;margin-top:1px;line-height:1.35}
+.w3-detail td:first-child{white-space:nowrap;min-width:0}
+.ket.belum{background:rgba(200,16,46,.13);color:var(--bad)}
+@media(max-width:760px){
+  .period-tabs button{font-size:16px}
+  .period-tabs button small{font-size:10.5px}
+  .w3-filters{grid-template-columns:repeat(5,1fr)}
+  .w3-table{font-size:11px}
+  .w3-table th,.w3-table td{padding:5px 5px}
+  .w3-table td:first-child,.w3-table th:first-child{min-width:88px}
+  .w3-rekap .col-status{display:none}
+  .w3-filters{gap:7px 3px;padding:8px 6px}
+  .w3-filters select{font-size:9px;padding:6px 8px 6px 4px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+
+  <nav class="period-tabs" aria-label="Pilihan periode PSM">
+    <button type="button" id="tabW3" aria-pressed="true">WEEK 3<small>16–18 Des 2026 · terbaru</small></button>
+    <button type="button" id="tabW2" aria-pressed="false">WEEK 2<small>8–15 Des 2026 · history</small></button>
+  </nav>
+
+  <div id="viewW3">
+  <nav class="filters w3-filters" aria-label="Filter Week 3: toko, jabatan, nama, item, dan status" style="margin-top:10px">
+    <label class="f"><span>Toko</span><select id="w3Toko" aria-label="Filter toko Week 3"></select></label>
+    <label class="f"><span>Jabatan</span><select id="w3Jabatan" aria-label="Filter jabatan Week 3">
+      <option value="">Semua</option>
+      <option value="Crew">Crew</option>
+    </select></label>
+    <label class="f"><span>Nama</span><select id="w3Crew" aria-label="Filter nama Week 3"></select></label>
+    <label class="f"><span>Item</span><select id="w3Item" aria-label="Filter item Week 3"></select></label>
+    <label class="f"><span>Status</span><select id="w3Status" aria-label="Filter status Week 3">
+      <option value="" data-full="Semua" data-short="Semua">Semua</option>
+      <option value="tercapai" data-full="✅ Tercapai" data-short="✅">✅ Tercapai</option>
+      <option value="belum" data-full="Belum Tercapai" data-short="Belum">Belum Tercapai</option>
+    </select></label>
+  </nav>
+  <p class="filter-note">Week 3 terpisah dari Week 2. Filter Week di atas memilih periode; filter Toko/Jabatan/Nama/Item mengatur seluruh report Week 3; filter Status menyaring Detail per Kasir.</p>
+
+  <header class="top">
+    <h1>MONITORING <span class="red">PSM</span> WEEK 3</h1>
+    <p id="w3ScopeLine">Area Septiani · 16 toko · 50 crew · 18 item PSM</p>
+    <p class="small">PSM Week 3, 16–18 Desember 2026 (file Monitoring Pencapaian PSM By Kasir W3 16–18 Des 26), khusus area Septiani. Target adalah <b>Target Min</b> apa adanya dari file; di file tidak ada label cut-off/prorata. Cakupan item tiap toko berbeda — item yang tidak ada di file untuk toko tersebut tidak ditargetkan (—). <b>W955 Bk Tanjung Sari hanya 6 item</b> karena tidak ada di detail 8 item AC, jadi persennya jangan dibandingkan langsung dengan toko lain. Actual crew yang tidak muncul di file dihitung 0. Hutang per crew-item = Target − Actual (minimal 0), sehingga total hutang tidak dikurangi kelebihan crew yang sudah tercapai.</p>
+  </header>
+
+  <p class="total-line" id="w3TotalLine"></p>
+  <div id="w3WarnBox"></div>
+
+  <section class="hero" id="w3Hero" aria-label="Ringkasan Week 3"></section>
+
+  <section class="card" aria-label="Grafik per item Week 3">
+    <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Grafik per Item — Week 3</h2>
+    <p class="sub" id="w3ChartSub"></p>
+    <p class="chart-note">Bar = % pencapaian (Actual ÷ Target), diurutkan dari yang terendah. Ketuk baris item untuk menampilkan item itu saja; ketuk lagi untuk semua item.</p>
+    <div class="bars" id="w3Bars"></div>
+  </section>
+
+  <section class="card" aria-label="Rekap per item Week 3">
+    <h2>Rekap per Item — Week 3</h2>
+    <p class="sub" id="w3RekapItemSub"></p>
+    <div class="twrap" id="w3RekapItem"></div>
+  </section>
+
+  <section class="card" aria-label="Rekap per toko Week 3">
+    <h2>Rekap per Toko — Week 3</h2>
+    <p class="sub" id="w3RekapTokoSub"></p>
+    <div class="twrap" id="w3RekapToko"></div>
+  </section>
+
+  <section class="card" aria-label="Rekap per crew Week 3">
+    <h2>Rekap per Crew — Week 3</h2>
+    <p class="sub" id="w3RekapCrewSub"></p>
+    <div class="twrap" id="w3RekapCrew"></div>
+  </section>
+
+  <section class="card" aria-label="Detail per kasir Week 3">
+    <h2>Detail per Kasir — Week 3</h2>
+    <p class="sub">Target, Actual, Hutang, %, dan Status tiap crew untuk item yang dipilih di filter atas. Item/toko yang tidak terdata tidak ditampilkan.</p>
+    <div class="detail-controls">
+      <input id="w3Cari" type="search" placeholder="Cari nama crew…" aria-label="Cari nama crew Week 3">
+      <select id="w3Urut" aria-label="Urutkan detail Week 3">
+        <option value="">Urut: toko · crew · item</option>
+        <option value="asc">Urut: % terendah</option>
+        <option value="desc">Urut: % tertinggi</option>
+        <option value="hutang">Urut: hutang terbesar</option>
+      </select>
+      <button type="button" class="btn-soft" id="w3BtnCsv">Unduh CSV</button>
+    </div>
+    <p class="count" id="w3Count"></p>
+    <div class="twrap detail-wrap" id="w3Tablebox"></div>
+  </section>
+
+  <div class="note">
+    <b>Cara baca Week 3:</b> % = Actual ÷ Target. <b>✅ Tercapai</b> bila Actual ≥ Target untuk crew-item tersebut, selain itu <b>Belum Tercapai</b>.
+    Status pada rekap item/toko/crew adalah ✅ Tercapai hanya bila total Actual ≥ total Target; kolom Tercapai menunjukkan jumlah crew-item yang sudah mencapai targetnya.
+    Cakupan item per toko berbeda (W955 hanya 6 dari 18 item) — bandingkan persen antar toko dengan hati-hati.
+    Data Week 2 tetap utuh di tab Week 2 dan tidak dicampur dengan Week 3.
+  </div>
+  </div>
+
+  <div id="viewW2" hidden>
 
   <nav class="filters" aria-label="Filter toko, jabatan, nama, item, dan status">
     <label class="f"><span>Toko</span><select id="fToko" aria-label="Filter toko"></select></label>
@@ -260,6 +370,7 @@ td.blank{color:var(--dim);text-align:center;background:var(--surface-alt)}
     <b>Cara baca:</b> ACV = ACT ÷ TARGET. <b>Tercapai</b> bila ACV ≥ 100%, selain itu <b>Tidak Tercapai</b>.
     TARGET tiap crew adalah target QTY Kasir tarikan PSM Online persis bila tampil (382 sel); target bertanda * tidak tampil di tarikan dan dihitung dari target toko roster ÷ 3 dibulatkan ke atas (118 sel, bukan nilai tarikan). Jika ACT crew tidak tampil di PSM Online, ACT ditampilkan 0 di halaman ini (di Google Sheet tetap "-") sehingga ACV 0% dan KET Tidak Tercapai.
     % tercapai = jumlah tercapai ÷ data bertarget. Rata-rata ACV dihitung dari data bertarget saja.
+  </div>
   </div>
 </div>
 
@@ -624,11 +735,361 @@ function scopeChanged(){
 }
 fToko.onchange=scopeChanged;
 fJabatan.onchange=scopeChanged;
+fJabatan.onchange=render;
 fItem.onchange=render;
 fStatus.onchange=renderDetail;
 fCari.oninput=renderDetail;
 fUrut.onchange=renderDetail;
 render();
+</script>
+
+<script>
+var W3_ITEMS=[["Oreo", "Kasir 1"], ["Pocky", "Kasir 2"], ["Le Minerale", "Kasir 3"], ["Frisian Flag", "Kasir 4"], ["Oishi", "Kasir 5"], ["Sweety", "Kasir 6"], ["Jaz1", "Kasir 7"], ["Pepsodent", "Kasir 8"], ["Milkow", "Kasir 9"], ["Nipis Madu", "Kasir 10"], ["Sunlight", "AC 1 / ALL"], ["Close Up", "AC 2 / ALL"], ["Glow & Lovely", "AC 3 / ALL"], ["Aqua", "AC 4 / ALL"], ["Bear Brand", "AC 5 / ALL"], ["Pucuk Harum", "AC 6 / ALL"], ["Lemonilo", "AC 7 / ALL"], ["Maitos", "AC 8 / ALL"]];
+var W3_STORES=[["W015", "Medan Batang Kuis", "Tidak ada: Pocky, Oishi, Sweety, Milkow"], ["W042", "Utama Batang Kuis", "Tidak ada: Pocky, Milkow, Close Up, Glow & Lovely"], ["W049", "Beringin Pasar Vii", "Tidak ada: Pocky, Sweety, Milkow, Glow & Lovely"], ["W051", "M. Yakub Lubis", "Tidak ada: Milkow"], ["W080", "Besar Tembung 3", "Tidak ada: Close Up"], ["W165", "Sei Rotan", "Tidak ada: Pocky, Jaz1, Milkow, Glow & Lovely"], ["W401", "Bustamam", "Tidak ada: Milkow"], ["W432", "Sidomulyo", "Tidak ada: Jaz1, Pepsodent, Milkow, Close Up"], ["W480", "Bt Kuis Tanjung Sari", "Tidak ada: Milkow, Glow & Lovely"], ["W561", "Desa Kolam", "Tidak ada: Sweety, Milkow"], ["W597", "Pusaka Psr Xi", "Tidak ada: Jaz1, Milkow, Close Up, Glow & Lovely"], ["W705", "Rumbia", "Tidak ada: Sweety, Milkow, Close Up"], ["W713", "Simpang Jermal", "Tidak ada: Sweety, Milkow"], ["W802", "Tembung Pasar Ix", "Tidak ada: Pocky, Oishi, Jaz1, Glow & Lovely"], ["W853", "Pancasila", "Tidak ada: Jaz1"], ["W955", "Bk Tanjung Sari", "Tidak ada: Sweety, Jaz1, Pepsodent, Milkow, Sunlight, Close Up, Glow & Lovely, Aqua, Bear Brand, Pucuk Harum, Lemonilo, Maitos"]];
+var W3_CREW=[["Intan Fitriani", "W015", [[10, 6], null, [69, 3], [66, 17], null, null, [2, 1], [10, 1], null, [23, 50], [8, 0], [6, 0], [3, 0], [66, 0], [35, 0], [29, 0], [15, 0], [8, 0]]], ["Muhammad Rifki", "W015", [[10, 0], null, [69, 0], [66, 0], null, null, [2, 0], [10, 0], null, [23, 132], [8, 1], [6, 0], [3, 0], [66, 6], [35, 2], [29, 2], [15, 2], [8, 3]]], ["Rio Verdinan", "W015", [[10, 0], null, [69, 0], [66, 0], null, null, [2, 0], [10, 0], null, [23, 0], [8, 0], [6, 0], [3, 0], [66, 0], [35, 0], [29, 0], [15, 0], [8, 0]]], ["Alfino Madnur", "W015", [[10, 0], null, [69, 8], [66, 12], null, null, [2, 2], [10, 0], null, [23, 2], [8, 4], [6, 1], [3, 1], [66, 14], [35, 8], [29, 0], [15, 0], [8, 1]]], ["Syahrida Selasasmita", "W015", [[10, 0], null, [69, 0], [66, 0], null, null, [2, 0], [10, 0], null, [23, 0], [8, 0], [6, 0], [3, 0], [66, 0], [35, 0], [29, 0], [15, 0], [8, 0]]], ["Ariel Boy Setiawan", "W042", [[8, 0], null, [45, 0], [56, 0], [7, 0], [2, 0], [1, 0], [9, 0], null, [34, 0], [19, 0], null, null, [68, 0], [79, 0], [50, 0], [15, 0], [6, 0]]], ["Carli Wiranata", "W042", [[8, 0], null, [45, 16], [56, 35], [7, 1], [2, 0], [1, 2], [9, 2], null, [34, 2], [19, 0], null, null, [68, 0], [79, 0], [50, 0], [15, 0], [6, 0]]], ["Rizki Ananda", "W042", [[8, 0], null, [45, 0], [56, 0], [7, 0], [2, 0], [1, 0], [9, 0], null, [34, 0], [19, 0], null, null, [68, 0], [79, 0], [50, 0], [15, 0], [6, 0]]], ["Muhammad Faiz Ridzwan", "W042", [[8, 0], null, [45, 5], [56, 23], [7, 2], [2, 1], [1, 1], [9, 2], null, [34, 86], [19, 4], null, null, [68, 13], [79, 8], [50, 8], [15, 5], [6, 5]]], ["Amalia Putri Marpaung", "W042", [[8, 0], null, [45, 0], [56, 0], [7, 0], [2, 0], [1, 0], [9, 0], null, [34, 0], [19, 0], null, null, [68, 0], [79, 0], [50, 0], [15, 0], [6, 0]]], ["Dinda Maharani", "W049", [[16, 2], null, [31, 14], [46, 26], [15, 0], null, [4, 1], [8, 4], null, [27, 6], [36, 3], [6, 0], null, [61, 17], [90, 56], [56, 6], [17, 3], [6, 2]]], ["Adelia Putri Syafana", "W049", [[16, 0], null, [31, 0], [46, 0], [15, 0], null, [4, 0], [8, 0], null, [27, 0], [36, 0], [6, 0], null, [61, 0], [90, 0], [56, 0], [17, 0], [6, 0]]], ["Juliani Lubis", "W051", [[20, 4], [17, 1], [26, 8], [36, 41], [12, 3], [4, 1], [6, 0], [7, 1], null, [18, 8], [19, 0], [5, 0], [3, 0], [65, 0], [67, 0], [50, 0], [16, 0], [6, 0]]], ["Ela Wahyuni", "W051", [[20, 0], [17, 0], [26, 0], [36, 0], [12, 0], [4, 0], [6, 0], [7, 0], null, [18, 0], [19, 1], [5, 1], [3, 0], [65, 21], [67, 15], [50, 18], [16, 6], [6, 2]]], ["Dewi Kartika", "W080", [[20, 5], [28, 1], [43, 4], [75, 17], [19, 2], [6, 1], [7, 0], [9, 0], [2, 1], [55, 12], [35, 2], null, [6, 1], [76, 12], [106, 69], [57, 2], [16, 2], [7, 3]]], ["Bagus Setiawan", "W080", [[20, 1], [28, 0], [43, 10], [75, 19], [19, 2], [6, 3], [7, 0], [9, 2], [2, 0], [55, 8], [35, 0], null, [6, 0], [76, 0], [106, 0], [57, 0], [16, 0], [7, 0]]], ["M. T.Dermawan Manihuruk", "W165", [[32, 0], null, [24, 3], [81, 3], [13, 1], [6, 1], null, [6, 1], null, [58, 6], [15, 7], [6, 1], null, [80, 13], [86, 10], [62, 5], [15, 3], [9, 5]]], ["Diah Chairin Aidila", "W165", [[32, 2], null, [24, 10], [81, 30], [13, 1], [6, 0], null, [6, 2], null, [58, 0], [15, 0], [6, 1], null, [80, 2], [86, 3], [62, 1], [15, 2], [9, 3]]], ["Dhini Ramadhani", "W401", [[37, 0], [33, 0], [50, 0], [81, 0], [18, 0], [8, 0], [7, 0], [9, 0], null, [35, 0], [39, 3], [9, 1], [3, 1], [94, 31], [121, 12], [63, 9], [33, 6], [12, 3]]], ["Abdul Kaidir Jailani", "W401", [[37, 0], [33, 0], [50, 2], [81, 2], [18, 0], [8, 0], [7, 0], [9, 0], null, [35, 0], [39, 9], [9, 0], [3, 6], [94, 42], [121, 22], [63, 66], [33, 4], [12, 2]]], ["Raihan Alfiqih", "W401", [[37, 1], [33, 0], [50, 0], [81, 0], [18, 0], [8, 0], [7, 0], [9, 0], null, [35, 0], [39, 0], [9, 0], [3, 2], [94, 0], [121, 0], [63, 2], [33, 0], [12, 0]]], ["Putri Ramadhani", "W401", [[37, 5], [33, 0], [50, 12], [81, 42], [18, 1], [8, 0], [7, 1], [9, 5], null, [35, 4], [39, 0], [9, 0], [3, 0], [94, 0], [121, 0], [63, 0], [33, 0], [12, 0]]], ["Suriya Paska Arianto Simarmata", "W432", [[19, 2], [17, 0], [23, 7], [41, 16], [14, 3], [6, 1], null, null, null, [26, 2], [31, 3], null, [4, 2], [47, 6], [87, 19], [34, 5], [26, 2], [8, 1]]], ["Siska Amelia", "W432", [[19, 3], [17, 1], [23, 2], [41, 11], [14, 0], [6, 0], null, null, null, [26, 9], [31, 0], null, [4, 0], [47, 0], [87, 0], [34, 0], [26, 0], [8, 0]]], ["Fasya Nabila Purba", "W480", [[10, 0], [19, 0], [83, 0], [77, 0], [11, 0], [3, 0], [2, 0], [12, 0], null, [44, 0], [52, 4], [7, 1], null, [99, 20], [97, 40], [40, 17], [22, 9], [7, 4]]], ["Muhammad Randy Adriansyah", "W480", [[10, 3], [19, 0], [83, 6], [77, 21], [11, 3], [3, 1], [2, 0], [12, 1], null, [44, 0], [52, 6], [7, 0], null, [99, 21], [97, 48], [40, 5], [22, 5], [7, 4]]], ["Lili April Liyani", "W561", [[9, 1], [18, 1], [49, 6], [66, 20], [9, 5], null, [2, 1], [12, 2], null, [32, 9], [30, 13], [4, 0], [4, 1], [62, 2], [98, 11], [46, 1], [19, 12], [6, 2]]], ["Syarial Arief", "W561", [[9, 0], [18, 0], [49, 0], [66, 0], [9, 0], null, [2, 0], [12, 0], null, [32, 0], [30, 5], [4, 0], [4, 1], [62, 4], [98, 7], [46, 52], [19, 0], [6, 2]]], ["Bagas Aswadi", "W561", [[9, 0], [18, 0], [49, 0], [66, 0], [9, 0], null, [2, 0], [12, 0], null, [32, 0], [30, 0], [4, 0], [4, 0], [62, 0], [98, 0], [46, 0], [19, 0], [6, 0]]], ["Ardhi Mu'Arif", "W561", [[9, 0], [18, 0], [49, 0], [66, 0], [9, 0], null, [2, 0], [12, 0], null, [32, 0], [30, 2], [4, 0], [4, 1], [62, 5], [98, 13], [46, 3], [19, 1], [6, 0]]], ["Syahputra", "W561", [[9, 0], [18, 0], [49, 0], [66, 0], [9, 0], null, [2, 0], [12, 0], null, [32, 0], [30, 6], [4, 0], [4, 1], [62, 19], [98, 14], [46, 73], [19, 5], [6, 4]]], ["Liza Rahmadani Siagian", "W597", [[25, 10], [29, 2], [34, 6], [42, 37], [16, 4], [7, 0], null, [8, 1], null, [28, 0], [30, 4], null, null, [60, 6], [71, 8], [43, 13], [21, 2], [7, 9]]], ["Endang Suhandoko", "W597", [[25, 0], [29, 0], [34, 0], [42, 0], [16, 0], [7, 0], null, [8, 0], null, [28, 0], [30, 0], null, null, [60, 4], [71, 4], [43, 2], [21, 0], [7, 0]]], ["Viola Jaya Sri Artanti Silitonga", "W597", [[25, 4], [29, 0], [34, 4], [42, 22], [16, 1], [7, 0], null, [8, 0], null, [28, 36], [30, 3], null, null, [60, 12], [71, 11], [43, 17], [21, 2], [7, 15]]], ["Yunita Suci Safirli", "W705", [[14, 0], [36, 0], [79, 0], [66, 0], [16, 0], null, [3, 0], [13, 0], null, [51, 0], [25, 0], null, [5, 0], [122, 2], [86, 0], [63, 2], [27, 0], [12, 0]]], ["Abizah Rizky Ameria Siagian", "W705", [[14, 4], [36, 1], [79, 15], [66, 24], [16, 0], null, [3, 0], [13, 3], null, [51, 14], [25, 12], null, [5, 2], [122, 39], [86, 4], [63, 26], [27, 6], [12, 6]]], ["Danar Brian Lesmana", "W705", [[14, 0], [36, 1], [79, 0], [66, 0], [16, 0], null, [3, 0], [13, 0], null, [51, 0], [25, 0], null, [5, 0], [122, 0], [86, 0], [63, 0], [27, 0], [12, 0]]], ["Anarica Septya", "W713", [[21, 0], [40, 0], [113, 0], [97, 0], [17, 0], null, [6, 0], [45, 0], null, [59, 0], [27, 0], [11, 0], [4, 0], [119, 0], [129, 0], [64, 0], [26, 0], [11, 0]]], ["M Hariyandi", "W713", [[21, 0], [40, 2], [113, 2], [97, 6], [17, 0], null, [6, 0], [45, 0], null, [59, 2], [27, 0], [11, 0], [4, 0], [119, 0], [129, 3], [64, 0], [26, 2], [11, 0]]], ["Putri Miranda", "W713", [[21, 1], [40, 0], [113, 4], [97, 2], [17, 0], null, [6, 0], [45, 0], null, [59, 0], [27, 0], [11, 0], [4, 0], [119, 0], [129, 3], [64, 2], [26, 1], [11, 1]]], ["Dina Agresia Br Tambunan", "W713", [[21, 10], [40, 4], [113, 22], [97, 18], [17, 5], null, [6, 2], [45, 2], null, [59, 14], [27, 9], [11, 2], [4, 0], [119, 39], [129, 27], [64, 9], [26, 1], [11, 6]]], ["Cahya Mukhlish Abdillah", "W713", [[21, 0], [40, 0], [113, 0], [97, 0], [17, 0], null, [6, 0], [45, 0], null, [59, 0], [27, 0], [11, 0], [4, 0], [119, 5], [129, 244], [64, 11], [26, 1], [11, 2]]], ["May Putri Natashya Panjaitan", "W713", [[21, 4], [40, 1], [113, 0], [97, 17], [17, 3], null, [6, 2], [45, 3], null, [59, 2], [27, 9], [11, 3], [4, 5], [119, 6], [129, 12], [64, 12], [26, 14], [11, 6]]], ["Sri Wulan", "W802", [[11, 2], null, [52, 35], [44, 15], null, [1, 0], null, [9, 1], [1, 0], [38, 84], [29, 3], [4, 2], null, [75, 12], [63, 6], [46, 7], [13, 3], [6, 4]]], ["Muhammad David Pratama", "W802", [[11, 1], null, [52, 5], [44, 8], null, [1, 1], null, [9, 0], [1, 0], [38, 36], [29, 0], [4, 0], null, [75, 0], [63, 0], [46, 0], [13, 0], [6, 0]]], ["Liana Andini", "W853", [[12, 0], [20, 0], [51, 0], [64, 0], [16, 0], [3, 0], null, [10, 0], [3, 0], [22, 0], [16, 1], [6, 2], [8, 0], [61, 20], [68, 8], [42, 21], [21, 5], [11, 4]]], ["Febi Andini", "W853", [[12, 4], [20, 0], [51, 6], [64, 21], [16, 1], [3, 0], null, [10, 1], [3, 1], [22, 2], [16, 3], [6, 1], [8, 0], [61, 16], [68, 4], [42, 14], [21, 2], [11, 4]]], ["Emia Yolanda Sipayung", "W955", [[8, 0], [15, 0], [27, 0], [45, 0], [8, 0], null, null, null, null, [20, 0], null, null, null, null, null, null, null, null]], ["Ahmad Fahmi Akmalus Syakha", "W955", [[8, 0], [15, 2], [27, 4], [45, 11], [8, 1], null, null, null, null, [20, 8], null, null, null, null, null, null, null, null]], ["Tasya Emiliza Siregar", "W955", [[8, 2], [15, 1], [27, 7], [45, 8], [8, 2], null, null, null, null, [20, 60], null, null, null, null, null, null, null, null]]];
+
+(function(){
+/* Dataset per week, terpisah dan tidak saling menimpa:
+   - w2: data Week 2 existing (ITEMS/EMP di script Week 2), 8-15 Des 2026, versi 14 Des, ACV 73,80%.
+   - w3: W3_ITEMS/W3_STORES/W3_CREW di atas, 16-18 Des 2026.
+   - w4: tambahkan dataset W4_* + tab/view Week 4 sendiri saat data masuk;
+     jangan mengubah dataset week sebelumnya. */
+var PSM_WEEKS=[
+  {id:"w2",label:"Week 2",period:"8-15 Des 2026",note:"history, versi 14 Des 2026"},
+  {id:"w3",label:"Week 3",period:"16-18 Des 2026",note:"terbaru"}
+  /* {id:"w4",label:"Week 4",period:"",note:"menunggu data"} */
+];
+var $=function(id){return document.getElementById(id)};
+var fToko=$("w3Toko"),fJabatan=$("w3Jabatan"),fCrew=$("w3Crew"),fItem=$("w3Item"),fStatus=$("w3Status"),
+    fCari=$("w3Cari"),fUrut=$("w3Urut");
+var COLORS=["#c8102e","#1d6fb8","#0f8a6d","#e8a020","#7c4dbd","#d95d39","#2a9d8f","#4361ee","#b5179e","#6a994e"];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function fmtInt(v){return v.toLocaleString("id-ID")}
+function fmtPct(v){return v==null?"—":v.toFixed(2).replace(".",",")+"%"}
+function storeName(code){for(var i=0;i<W3_STORES.length;i++)if(W3_STORES[i][0]===code)return W3_STORES[i][1];return ""}
+function storeNote(code){for(var i=0;i<W3_STORES.length;i++)if(W3_STORES[i][0]===code)return W3_STORES[i][2];return ""}
+function storeColor(code){var i=W3_STORES.map(function(s){return s[0]}).indexOf(code);return COLORS[(i<0?0:i)%COLORS.length]}
+function pctClass(v){return v==null?"dim":(v>=100?"pct-good":(v>=50?"pct-mid":"pct-bad"))}
+function pctColor(v){return v>=100?"var(--good)":(v>=50?"var(--warn)":"var(--bad)")}
+
+function w3Opt(value,full,short){
+  return '<option value="'+esc(value)+'" data-full="'+esc(full)+'" data-short="'+esc(short||full)+'">'+esc(full)+"</option>";
+}
+fToko.innerHTML=w3Opt("","Semua")+W3_STORES.map(function(s){
+  return w3Opt(s[0],s[0]+" — "+s[1],s[0])}).join("");
+fCrew.innerHTML=w3Opt("","Semua")+W3_CREW.slice()
+  .sort(function(a,b){return a[0]<b[0]?-1:1})
+  .map(function(c){return w3Opt(c[0],c[0],c[0].split(" ")[0])}).join("");
+fItem.innerHTML=w3Opt("-1","Semua")+W3_ITEMS.map(function(s,i){
+  return w3Opt(String(i),s[0])}).join("");
+var w3Mq=window.matchMedia("(max-width:760px)");
+function applyW3Labels(){
+  var short=w3Mq.matches;
+  Array.prototype.forEach.call(document.querySelectorAll(".w3-filters option[data-full]"),function(o){
+    o.textContent=short?o.getAttribute("data-short"):o.getAttribute("data-full");
+  });
+}
+applyW3Labels();
+if(w3Mq.addEventListener)w3Mq.addEventListener("change",applyW3Labels);
+else if(w3Mq.addListener)w3Mq.addListener(applyW3Labels);
+
+function selItems(){var v=parseInt(fItem.value,10);return v<0?W3_ITEMS.map(function(_,i){return i}):[v]}
+function crewScope(){
+  return W3_CREW.filter(function(c){
+    if(fJabatan.value&&fJabatan.value!=="Crew")return false;
+    if(fToko.value&&c[1]!==fToko.value)return false;
+    if(fCrew.value&&c[0]!==fCrew.value)return false;
+    return true;
+  });
+}
+/* Sel crew-item yang terdata (target ada) pada filter toko/crew/item. */
+function cells(crews,idxs){
+  var out=[];
+  crews.forEach(function(c){idxs.forEach(function(i){
+    var cell=c[2][i];
+    if(cell)out.push({crew:c[0],store:c[1],item:i,target:cell[0],actual:cell[1],
+      hutang:Math.max(cell[0]-cell[1],0),ok:cell[1]>=cell[0]});
+  })});
+  return out;
+}
+function agg(list){
+  var t=0,a=0,h=0,ok=0;
+  list.forEach(function(x){t+=x.target;a+=x.actual;h+=x.hutang;if(x.ok)ok++});
+  return {target:t,actual:a,hutang:h,ok:ok,elig:list.length,pct:t?a/t*100:null};
+}
+function statusCell(st){
+  return st.pct!=null&&st.pct>=100?'<span class="ket ok">✅ Tercapai</span>'
+    :'<span class="ket belum">Belum Tercapai</span>';
+}
+function scopeLabel(){
+  var toko=fToko.value?fToko.value+" — "+storeName(fToko.value):"Semua Toko (16 toko)";
+  var item=selItems().length===18?"Semua Item (18 item)":W3_ITEMS[selItems()[0]][0];
+  var parts=[toko];
+  if(fCrew.value)parts.push(fCrew.value);
+  parts.push(item);
+  return parts.join("  •  ");
+}
+
+function render(){
+  var crews=crewScope(),idxs=selItems(),list=cells(crews,idxs),st=agg(list);
+  var oneStore=!!fToko.value;
+  var scopeName=fCrew.value?fCrew.value:(oneStore?fToko.value+" — "+storeName(fToko.value):"Semua Toko");
+  var itemAda={};list.forEach(function(x){itemAda[x.item]=1});
+  var itemTerdata=Object.keys(itemAda).length;
+  var itemName=idxs.length===18?(itemTerdata<18?itemTerdata+" dari 18 item terdata":"18 item PSM"):W3_ITEMS[idxs[0]][0];
+
+  $("w3ScopeLine").textContent="Week 3 · 16–18 Desember 2026 · "+scopeName+
+    (fCrew.value?" · "+crews[0][1]+" — "+storeName(crews[0][1]):"")+" · "+itemName;
+  $("w3TotalLine").innerHTML="Total Week 3 "+esc(scopeName)+": <strong>TARGET "+fmtInt(st.target)+
+    " · ACTUAL "+fmtInt(st.actual)+" · "+fmtPct(st.pct)+"</strong> · hutang "+fmtInt(st.hutang)+
+    " · ✅ tercapai "+fmtInt(st.ok)+" dari "+fmtInt(st.elig)+" crew-item terdata";
+
+  var zeroCrew=crews.filter(function(c){
+    var l=cells([c],idxs);return l.length&&agg(l).actual===0;
+  }).map(function(c){return c[0]});
+  var warn="";
+  if(st.elig&&st.ok<st.elig){
+    warn='<div class="warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>'+
+      '<p style="margin:0"><strong>'+esc(scopeName)+'</strong> Week 3 baru <strong>'+fmtPct(st.pct)+
+      "</strong> ("+fmtInt(st.actual)+" dari "+fmtInt(st.target)+"), hutang "+fmtInt(st.hutang)+
+      ". Baru "+fmtInt(st.ok)+" dari "+fmtInt(st.elig)+" crew-item yang ✅ tercapai."+
+      (zeroCrew.length?" <strong>"+zeroCrew.length+" crew actual 0</strong> di semua item terdata: "+
+        esc(zeroCrew.join(", "))+".":"")+"</p></div>";
+  }
+  $("w3WarnBox").innerHTML=warn;
+
+  var hero=$("w3Hero");
+  hero.className="hero"+(oneStore?" one":"");
+  hero.innerHTML=
+    '<div class="hero-top"><span class="badge" style="background:'+(oneStore?storeColor(fToko.value):"#8a94a6")+'">'+
+      esc(oneStore?fToko.value:"WEEK 3 · SEMUA TOKO")+'</span>'+
+      '<span class="filled">16–18 Des 2026 · '+fmtInt(st.elig)+' crew-item terdata</span></div>'+
+    '<p class="hero-title">'+esc(fCrew.value?fCrew.value+" · "+storeName(crews[0][1]):
+      (oneStore?storeName(fToko.value):"Gabungan 16 toko"))+" — "+esc(itemName)+'</p>'+
+    '<div class="bigpct"><span class="n" style="color:'+(st.pct==null?"var(--dim)":pctColor(st.pct))+'">'+
+      fmtPct(st.pct)+'</span><span class="l">pencapaian Week 3 (Actual ÷ Target)</span></div>'+
+    '<div class="tiles">'+
+      tile(fmtInt(st.target),"Target","")+
+      tile(fmtInt(st.actual),"Actual","")+
+      tile(fmtInt(st.hutang),"Hutang","no")+
+      tile(fmtInt(st.ok)+"/"+fmtInt(st.elig),"✅ Tercapai","ok")+
+      tile(fmtInt(crews.length),"Crew tampil","")+
+      tile(fmtInt(itemTerdata),"Item terdata","")+
+    '</div>';
+
+  /* Grafik + rekap per item (terendah dulu) */
+  var itemStats=idxs.map(function(i){
+    var l=cells(crews,[i]);
+    var tokoAda={};l.forEach(function(x){tokoAda[x.store]=1});
+    return {i:i,name:W3_ITEMS[i][0],group:W3_ITEMS[i][1],st:agg(l),stores:Object.keys(tokoAda).length};
+  }).sort(function(a,b){
+    var pa=a.st.pct==null?999:a.st.pct,pb=b.st.pct==null?999:b.st.pct;
+    return pa-pb||b.st.hutang-a.st.hutang;
+  });
+  $("w3ChartSub").textContent=(idxs.length===18?"18 item PSM":"Item "+W3_ITEMS[idxs[0]][0]+" saja")+" · "+scopeName+".";
+  $("w3Bars").innerHTML=itemStats.map(function(x){
+    var s=x.st;
+    var bar=s.pct==null?'<i style="width:0%"></i>'
+      :'<i class="'+(s.pct>=100?"g":"r")+'" style="width:'+Math.min(Math.max(s.pct,s.actual?1.5:0),100)+'%"></i>';
+    var val=s.elig?"<b>"+fmtPct(s.pct)+"</b> · "+fmtInt(s.actual)+" / "+fmtInt(s.target)+
+        " · hutang "+fmtInt(s.hutang)
+      :"tidak terdata pada filter ini";
+    return '<button type="button" class="bar-row w3-bar'+(idxs.length===1?" sel":"")+'" data-item="'+x.i+'" '+
+      'aria-label="Tampilkan item '+esc(x.name)+' saja"><span class="bar-name">'+esc(x.name)+
+      '<span class="sub2" style="display:block;font-size:11px;color:var(--dim);font-weight:500">'+esc(x.group)+"</span></span>"+
+      '<span class="bar-track">'+bar+'</span><span class="bar-val">'+val+"</span></button>";
+  }).join("");
+  bindItemButtons($("w3Bars"));
+
+  $("w3RekapItemSub").textContent="Mengikuti filter di atas: "+scopeLabel()+
+    ". Diurutkan dari % terendah. Ketuk nama item untuk menyaring ke item itu saja.";
+  var ri='<table class="w3-table w3-rekap"><thead><tr><th class="l">Item</th><th>Target</th><th>Actual</th><th>Hutang</th>'+
+    '<th>%</th><th>✅ Tercapai</th><th class="col-status">Status</th></tr></thead><tbody>';
+  itemStats.forEach(function(x){
+    ri+='<tr><td class="l"><button type="button" class="rowbtn w3-item-btn" data-item="'+x.i+'">'+esc(x.name)+"</button>"+
+      '<span class="sub2">'+esc(x.group)+" · terdata di "+x.stores+" toko · "+fmtInt(x.st.elig)+" crew-item</span></td>"+
+      "<td>"+fmtInt(x.st.target)+"</td><td>"+fmtInt(x.st.actual)+"</td><td>"+fmtInt(x.st.hutang)+"</td>"+
+      '<td class="'+pctClass(x.st.pct)+'">'+fmtPct(x.st.pct)+"</td>"+
+      "<td>"+fmtInt(x.st.ok)+"/"+fmtInt(x.st.elig)+"</td><td class=\"col-status\">"+statusCell(x.st)+"</td></tr>";
+  });
+  ri+='<tr class="total"><td class="l">TOTAL</td><td>'+fmtInt(st.target)+"</td><td>"+fmtInt(st.actual)+
+    "</td><td>"+fmtInt(st.hutang)+'</td><td class="'+pctClass(st.pct)+'">'+fmtPct(st.pct)+"</td><td>"+
+    fmtInt(st.ok)+"/"+fmtInt(st.elig)+"</td><td class=\"col-status\">"+statusCell(st)+"</td></tr>";
+  $("w3RekapItem").innerHTML=ri+"</tbody></table>";
+  bindItemButtons($("w3RekapItem"));
+
+  /* Rekap per toko */
+  var byStore={};
+  crews.forEach(function(c){(byStore[c[1]]=byStore[c[1]]||[]).push(c)});
+  var storeStats=Object.keys(byStore).map(function(code){
+    var l=cells(byStore[code],idxs);
+    var itemAda={};l.forEach(function(x){itemAda[x.item]=1});
+    return {code:code,crew:byStore[code].length,items:Object.keys(itemAda).length,st:agg(l)};
+  }).sort(function(a,b){
+    var pa=a.st.pct==null?-1:a.st.pct,pb=b.st.pct==null?-1:b.st.pct;
+    return pb-pa||b.st.actual-a.st.actual;
+  });
+  $("w3RekapTokoSub").textContent=oneStore
+    ?"Toko "+scopeName+" saja. "+(storeNote(fToko.value)?"Cakupan: "+storeNote(fToko.value)+". ":"")+
+      "Pilih Semua Toko untuk gabungan 16 toko."
+    :"Diurutkan dari % tertinggi, mengikuti filter di atas. Cakupan item tiap toko berbeda (W955 hanya 6 item). Ketuk nama toko untuk melihat toko itu saja.";
+  var rt='<table class="w3-table w3-rekap"><thead><tr><th class="l">Toko</th><th>Target</th><th>Actual</th><th>Hutang</th>'+
+    '<th>%</th><th>✅ Tercapai</th><th class="col-status">Status</th></tr></thead><tbody>';
+  if(!storeStats.length)rt+='<tr><td class="l dim" colspan="7">Tidak ada toko yang cocok dengan filter ini.</td></tr>';
+  storeStats.forEach(function(x){
+    rt+='<tr><td class="l"><button type="button" class="rowbtn w3-store-btn" data-store="'+esc(x.code)+'">'+
+      '<span class="code" style="background:'+storeColor(x.code)+'">'+esc(x.code)+"</span>"+esc(storeName(x.code))+"</button>"+
+      '<span class="sub2">'+x.crew+" crew · "+x.items+" item terdata</span></td>"+
+      "<td>"+fmtInt(x.st.target)+"</td><td>"+fmtInt(x.st.actual)+"</td><td>"+fmtInt(x.st.hutang)+"</td>"+
+      '<td class="'+pctClass(x.st.pct)+'">'+fmtPct(x.st.pct)+"</td>"+
+      "<td>"+fmtInt(x.st.ok)+"/"+fmtInt(x.st.elig)+"</td><td class=\"col-status\">"+statusCell(x.st)+"</td></tr>";
+  });
+  rt+='<tr class="total"><td class="l">TOTAL</td><td>'+fmtInt(st.target)+"</td><td>"+fmtInt(st.actual)+
+    "</td><td>"+fmtInt(st.hutang)+'</td><td class="'+pctClass(st.pct)+'">'+fmtPct(st.pct)+"</td><td>"+
+    fmtInt(st.ok)+"/"+fmtInt(st.elig)+"</td><td class=\"col-status\">"+statusCell(st)+"</td></tr>";
+  $("w3RekapToko").innerHTML=rt+"</tbody></table>";
+  Array.prototype.forEach.call($("w3RekapToko").querySelectorAll("[data-store]"),function(b){
+    b.onclick=function(){
+      var s=b.getAttribute("data-store");
+      fToko.value=(fToko.value===s)?"":s;
+      if(fCrew.value&&fToko.value){var c=crewByName(fCrew.value);if(c&&c[1]!==fToko.value)fCrew.value="";}
+      render();
+    };
+  });
+
+  /* Rekap per crew */
+  var crewStats=crews.map(function(c){
+    return {name:c[0],store:c[1],st:agg(cells([c],idxs))};
+  }).sort(function(a,b){
+    var pa=a.st.pct==null?-1:a.st.pct,pb=b.st.pct==null?-1:b.st.pct;
+    return pb-pa||b.st.actual-a.st.actual||(a.name<b.name?-1:1);
+  });
+  $("w3RekapCrewSub").textContent="Mengikuti filter di atas: "+scopeLabel()+
+    ". Diurutkan dari % tertinggi. Ketuk nama crew untuk melihat crew itu saja.";
+  var rc='<table class="w3-table w3-rekap"><thead><tr><th class="l">Crew</th><th>Target</th><th>Actual</th><th>Hutang</th>'+
+    '<th>%</th><th>✅ Tercapai</th><th class="col-status">Status</th></tr></thead><tbody>';
+  if(!crewStats.length)rc+='<tr><td class="l dim" colspan="7">Tidak ada crew yang cocok dengan filter ini.</td></tr>';
+  crewStats.forEach(function(x){
+    rc+='<tr><td class="l"><button type="button" class="rowbtn w3-crew-btn" data-crew="'+esc(x.name)+'">'+esc(x.name)+"</button>"+
+      '<span class="sub2">'+esc(x.store)+" — "+esc(storeName(x.store))+" · "+fmtInt(x.st.elig)+" item terdata</span></td>"+
+      "<td>"+fmtInt(x.st.target)+"</td><td>"+fmtInt(x.st.actual)+"</td><td>"+fmtInt(x.st.hutang)+"</td>"+
+      '<td class="'+pctClass(x.st.pct)+'">'+fmtPct(x.st.pct)+"</td>"+
+      "<td>"+fmtInt(x.st.ok)+"/"+fmtInt(x.st.elig)+"</td><td class=\"col-status\">"+statusCell(x.st)+"</td></tr>";
+  });
+  rc+='<tr class="total"><td class="l">TOTAL</td><td>'+fmtInt(st.target)+"</td><td>"+fmtInt(st.actual)+
+    "</td><td>"+fmtInt(st.hutang)+'</td><td class="'+pctClass(st.pct)+'">'+fmtPct(st.pct)+"</td><td>"+
+    fmtInt(st.ok)+"/"+fmtInt(st.elig)+"</td><td class=\"col-status\">"+statusCell(st)+"</td></tr>";
+  $("w3RekapCrew").innerHTML=rc+"</tbody></table>";
+  Array.prototype.forEach.call($("w3RekapCrew").querySelectorAll("[data-crew]"),function(b){
+    b.onclick=function(){
+      var n=b.getAttribute("data-crew");
+      if(fCrew.value===n){fCrew.value="";}
+      else{fCrew.value=n;var c=crewByName(n);if(c)fToko.value=c[1];}
+      render();
+    };
+  });
+
+  renderDetail();
+}
+function tile(n,l,cls){
+  return '<div class="tile '+(cls||"")+'"><div class="n">'+n+'</div><div class="l">'+l+"</div></div>";
+}
+function crewByName(name){
+  for(var i=0;i<W3_CREW.length;i++)if(W3_CREW[i][0]===name)return W3_CREW[i];
+  return null;
+}
+function bindItemButtons(box){
+  Array.prototype.forEach.call(box.querySelectorAll("[data-item]"),function(b){
+    b.onclick=function(){
+      var i=b.getAttribute("data-item");
+      fItem.value=(fItem.value===i)?"-1":i;render();
+    };
+  });
+}
+function detailList(){
+  var q=fCari.value.trim().toLowerCase();
+  var list=cells(crewScope(),selItems()).filter(function(x){
+    if(fStatus.value==="tercapai"&&!x.ok)return false;
+    if(fStatus.value==="belum"&&x.ok)return false;
+    return !q||x.crew.toLowerCase().indexOf(q)>=0;
+  });
+  if(fUrut.value==="asc"||fUrut.value==="desc"){
+    list=list.slice().sort(function(a,b){
+      var pa=a.target?a.actual/a.target:0,pb=b.target?b.actual/b.target:0;
+      return fUrut.value==="asc"?pa-pb||b.hutang-a.hutang:pb-pa||b.hutang-a.hutang;
+    });
+  }else if(fUrut.value==="hutang"){
+    list=list.slice().sort(function(a,b){return b.hutang-a.hutang});
+  }
+  return list;
+}
+function renderDetail(){
+  var list=detailList(),st=agg(list);
+  $("w3Count").textContent="Menampilkan "+fmtInt(list.length)+" crew-item terdata · "+scopeLabel()+
+    (fStatus.value?"  •  Status "+(fStatus.value==="tercapai"?"✅ Tercapai":"Belum Tercapai"):"")+
+    " · Target "+fmtInt(st.target)+" · Actual "+fmtInt(st.actual)+" · "+fmtPct(st.pct)+
+    " · hutang "+fmtInt(st.hutang);
+  if(!list.length){
+    $("w3Tablebox").innerHTML='<div class="empty-msg">Tidak ada data yang cocok dengan filter dan pencarian ini.</div>';
+    return;
+  }
+  var h='<table class="w3-table w3-detail"><thead><tr><th class="l">Toko</th><th class="l">Crew</th><th class="l">Item</th>'+
+    "<th>Target</th><th>Actual</th><th>Hutang</th><th>%</th><th>Status</th></tr></thead><tbody>";
+  list.forEach(function(x){
+    var p=x.target?x.actual/x.target*100:null;
+    h+='<tr><td class="l"><span class="code" style="background:'+storeColor(x.store)+'">'+esc(x.store)+"</span></td>"+
+      '<td class="l" style="font-weight:700">'+esc(x.crew)+"</td>"+
+      '<td class="l">'+esc(W3_ITEMS[x.item][0])+"</td>"+
+      "<td>"+fmtInt(x.target)+"</td><td>"+fmtInt(x.actual)+"</td><td>"+fmtInt(x.hutang)+"</td>"+
+      '<td class="'+pctClass(p)+'">'+fmtPct(p)+"</td>"+
+      "<td>"+(x.ok?'<span class="ket ok">✅ Tercapai</span>':'<span class="ket belum">Belum Tercapai</span>')+"</td></tr>";
+  });
+  $("w3Tablebox").innerHTML=h+"</tbody></table>";
+}
+
+$("w3BtnCsv").onclick=function(){
+  var lines=[["Periode","Toko","Nama Toko","Crew","Item","Kelompok","Target","Actual","Hutang","Persen","Status"].join(";")];
+  detailList().forEach(function(x){
+    lines.push(["Week 3 16-18 Des 2026",x.store,storeName(x.store),x.crew,W3_ITEMS[x.item][0],W3_ITEMS[x.item][1],
+      x.target,x.actual,x.hutang,x.target?Math.round(x.actual/x.target*10000)/100:"",
+      x.ok?"Tercapai":"Belum Tercapai"].join(";"));
+  });
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download="monitoring-psm-week3.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+};
+
+fCrew.onchange=function(){
+  var c=crewByName(fCrew.value);
+  if(c)fToko.value=c[1];
+  render();
+};
+fToko.onchange=function(){
+  if(fCrew.value&&fToko.value){var c=crewByName(fCrew.value);if(c&&c[1]!==fToko.value)fCrew.value="";}
+  render();
+};
+fItem.onchange=render;
+fStatus.onchange=renderDetail;
+fCari.oninput=renderDetail;
+fUrut.onchange=renderDetail;
+render();
+
+/* Pilihan periode: Week 3 terbaru / Week 2 history (isi Week 2 tidak diubah). */
+var tabW3=$("tabW3"),tabW2=$("tabW2"),viewW3=$("viewW3"),viewW2=$("viewW2");
+function showPeriod(which){
+  var isW3=which==="w3";
+  viewW3.hidden=!isW3;
+  viewW2.hidden=isW3;
+  tabW3.setAttribute("aria-pressed",isW3?"true":"false");
+  tabW2.setAttribute("aria-pressed",isW3?"false":"true");
+  document.title=isW3?"Monitoring PSM Septiani per Kasir — Week 3":"Monitoring PSM Septiani per Kasir — Week 2";
+  window.scrollTo(0,0);
+}
+tabW3.onclick=function(){showPeriod("w3")};
+tabW2.onclick=function(){showPeriod("w2")};
+})();
 </script>
 </body>
 </html>
